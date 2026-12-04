@@ -120,26 +120,22 @@ export const NewsPage: React.FC = () => {
         {/* Corporate Hero Overview Card */}
         {featuredArticle && (
           <div className="relative z-10 max-w-[1040px] mx-auto">
-            <motion.div
-              initial={prefersReduced ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE_CINEMATIC }}
-            >
-              <div className="group rounded-[16px] sm:rounded-[18px] bg-white border border-neutral-200/90 shadow-[0_18px_46px_-14px_rgba(0,0,0,0.2)] p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-center">
-                <div className="lg:col-span-6">
-                  <div className="rounded-[12px] sm:rounded-[14px] overflow-hidden bg-neutral-100 aspect-[4/3] lg:aspect-[1.06/1]">
-                    <img
-                      src={featuredArticle.coverImage.src}
-                      alt={featuredArticle.coverImage.alt}
-                      fetchPriority="high"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] group-active:scale-[1.02] ${
-                        featuredArticle.coverImage.focalPointClass || 'object-center'
-                      }`}
-                    />
-                  </div>
+            <div className="group rounded-[16px] sm:rounded-[18px] bg-white border border-neutral-200/90 shadow-[0_18px_46px_-14px_rgba(0,0,0,0.2)] p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-center">
+              <div className="lg:col-span-6">
+                <div className="rounded-[12px] sm:rounded-[14px] overflow-hidden bg-[#141417] aspect-[4/3] lg:aspect-[1.06/1]">
+                  <img
+                    src={featuredArticle.coverImage.src}
+                    alt={featuredArticle.coverImage.alt}
+                    fetchPriority="high"
+                    loading="eager"
+                    decoding="sync"
+                    referrerPolicy="no-referrer"
+                    className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] group-active:scale-[1.02] ${
+                      featuredArticle.coverImage.focalPointClass || 'object-center'
+                    }`}
+                  />
                 </div>
+              </div>
 
                 <div className="lg:col-span-6 flex flex-col justify-center space-y-2.5 sm:space-y-3 text-left">
                   <h1 className="font-display text-[20px] sm:text-[26px] lg:text-[28px] font-bold text-[#161616] leading-[1.24]">
@@ -176,7 +172,6 @@ export const NewsPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </motion.div>
           </div>
         )}
       </section>

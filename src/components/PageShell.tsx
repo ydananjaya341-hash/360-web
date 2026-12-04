@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { MotionConfig, useReducedMotion } from 'motion/react';
 import { ErrorBoundary } from './ErrorBoundary';
-import { CmsProvider } from '../context/CmsContext';
+import { CmsProvider, useCms } from '../context/CmsContext';
 import { BrandLoader } from './BrandLoader';
 import {
   clearPendingNavigation,
@@ -51,54 +51,77 @@ function removePreBootCurtain(): void {
   }
 }
 
-export const PageShell: React.FC<PageShellProps> = ({ children }) => {
+const PageTransitionCoordinator: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const prefersReduced = useReducedMotion();
+  const { isLoaded } = useCms();
   const [{ shouldShow, isRouteTransition }] = useState(() => consumeInitialLoaderFlag());
   const [overlayMounted, setOverlayMounted] = useState<boolean>(() => shouldShow && !prefersReduced);
   const [overlayOpaque, setOverlayOpaque] = useState<boolean>(() => shouldShow && !prefersReduced);
   const [isExitingPage, setIsExitingPage] = useState<boolean>(false);
+  const [minHoldElapsed, setMinHoldElapsed] = useState<boolean>(false);
+  const [maxHoldElapsed, setMaxHoldElapsed] = useState<boolean>(false);
 
   // Hand off from the synchronous HTML #pre-boot-curtain in the exact same paint frame
   useLayoutEffect(() => {
     removePreBootCurtain();
   }, []);
 
-  // Dismiss the incoming loader curtain cleanly after underlying page paints
+  // Track minimum graceful hold & safety max wait
   useEffect(() => {
     if (!overlayMounted || isExitingPage) return;
 
-    const holdMs = isRouteTransition ? 240 : 420;
+    const minMs = isRouteTransition ? 300 : 440;
+    const maxMs = 680;
+
+    const minTimer = window.setTimeout(() => setMinHoldElapsed(true), minMs);
+    const maxTimer = window.setTimeout(() => setMaxHoldElapsed(true), maxMs);
+
+    return () => {
+      window.clearTimeout(minTimer);
+      window.clearTimeout(maxTimer);
+    };
+  }, [overlayMounted, isExitingPage, isRouteTransition]);
+
+  // Dismiss smoothly once minimum hold has passed AND CMS data is ready (or max hold reached)
+  useEffect(() => {
+    if (!overlayMounted || isExitingPage) return;
+    if (!minHoldElapsed || (!isLoaded && !maxHoldElapsed)) return;
+
     let raf1 = 0;
     let raf2 = 0;
     let unmountTimer = 0;
 
-    const holdTimer = window.setTimeout(() => {
-      raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(() => {
-          setOverlayOpaque(false);
-          unmountTimer = window.setTimeout(() => {
-            setOverlayMounted(false);
-          }, 290);
-        });
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setOverlayOpaque(false);
+        unmountTimer = window.setTimeout(() => {
+          setOverlayMounted(false);
+        }, 400);
       });
-    }, holdMs);
+    });
 
     return () => {
-      window.clearTimeout(holdTimer);
       window.cancelAnimationFrame(raf1);
       window.cancelAnimationFrame(raf2);
       window.clearTimeout(unmountTimer);
     };
-  }, [overlayMounted, isExitingPage, isRouteTransition]);
+  }, [overlayMounted, isExitingPage, minHoldElapsed, isLoaded, maxHoldElapsed]);
 
-  // Listen for outgoing multi-page navigation events and bfcache Back/Forward restores
+  // Listen for outgoing navigation events (double-rAF guaranteed smooth fade-in) & bfcache restore
   useEffect(() => {
+    let exitRaf1 = 0;
+    let exitRaf2 = 0;
+
     const handleNavStart = () => {
+      window.cancelAnimationFrame(exitRaf1);
+      window.cancelAnimationFrame(exitRaf2);
       setIsExitingPage(true);
       setOverlayMounted(true);
       setOverlayOpaque(false);
-      window.requestAnimationFrame(() => {
-        setOverlayOpaque(true);
+      exitRaf1 = window.requestAnimationFrame(() => {
+        exitRaf2 = window.requestAnimationFrame(() => {
+          setOverlayOpaque(true);
+        });
       });
     };
 
@@ -115,29 +138,39 @@ export const PageShell: React.FC<PageShellProps> = ({ children }) => {
     window.addEventListener(NAV_START_EVENT, handleNavStart);
     window.addEventListener('pageshow', handlePageShow);
     return () => {
+      window.cancelAnimationFrame(exitRaf1);
+      window.cancelAnimationFrame(exitRaf2);
       window.removeEventListener(NAV_START_EVENT, handleNavStart);
       window.removeEventListener('pageshow', handlePageShow);
     };
   }, []);
 
   return (
+    <>
+      <BrowserRouter>{children}</BrowserRouter>
+
+      {overlayMounted && (
+        <div
+          className={`fixed inset-0 z-[80] transition-[opacity,transform] ${
+            isExitingPage
+              ? 'duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-auto'
+              : 'duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none'
+          } ${overlayOpaque ? 'opacity-100 scale-100' : isExitingPage ? 'opacity-0 scale-100' : 'opacity-0 scale-[1.025]'}`}
+          style={{ willChange: 'opacity, transform' }}
+        >
+          <BrandLoader variant="splash" />
+        </div>
+      )}
+    </>
+  );
+};
+
+export const PageShell: React.FC<PageShellProps> = ({ children }) => {
+  return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <CmsProvider>
-          <BrowserRouter>{children}</BrowserRouter>
-
-          {overlayMounted && (
-            <div
-              className={`fixed inset-0 z-[80] transition-opacity ${
-                isExitingPage
-                  ? 'duration-150 ease-out pointer-events-auto'
-                  : 'duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none'
-              } ${overlayOpaque ? 'opacity-100' : 'opacity-0'}`}
-              style={{ willChange: 'opacity' }}
-            >
-              <BrandLoader variant="splash" />
-            </div>
-          )}
+          <PageTransitionCoordinator>{children}</PageTransitionCoordinator>
         </CmsProvider>
       </MotionConfig>
     </ErrorBoundary>
