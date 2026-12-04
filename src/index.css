@@ -89,3 +89,94 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes loader360Halo {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1.08);
+    opacity: 0.46;
+  }
+}
+
+@keyframes loader360Spin {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+@keyframes loader360Petal {
+  0%, 100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes loader360Beacon {
+  0% {
+    transform: scale(0.9) translateZ(0);
+    opacity: 0.68;
+  }
+  100% {
+    transform: scale(2.05) translateZ(0);
+    opacity: 0;
+  }
+}
+
+@keyframes loader360Arrow {
+  0%, 100% {
+    transform: translate3d(-0.8px, 0.8px, 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(1.9px, -1.9px, 0) scale(1.08);
+  }
+}
+
+.loader-360-halo {
+  animation: loader360Halo 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.loader-360-wheel {
+  transform-box: view-box;
+  transform-origin: 54px 54px;
+  animation: loader360Spin 6.4s linear infinite;
+  will-change: transform;
+}
+
+.loader-360-petal {
+  animation: loader360Petal 1.6s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.loader-360-beacon {
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  animation: loader360Beacon 1.65s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.loader-360-arrow {
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  animation: loader360Arrow 1.65s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-360-halo,
+  .loader-360-wheel,
+  .loader-360-petal,
+  .loader-360-beacon,
+  .loader-360-arrow {
+    animation: none !important;
+  }
+}
+

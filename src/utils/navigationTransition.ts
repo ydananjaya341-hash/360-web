@@ -47,7 +47,7 @@ export function navigateWithTransition(targetUrl: string): void {
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const delayMs = prefersReduced ? 40 : 210;
+  const delayMs = prefersReduced ? 40 : 175;
 
   pendingNavigationTimer = window.setTimeout(() => {
     pendingNavigationTimer = null;

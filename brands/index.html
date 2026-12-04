@@ -6,7 +6,12 @@
     <script>
       try {
         if (sessionStorage.getItem('360_nav_loading') || !sessionStorage.getItem('360_seen_intro')) {
-          document.documentElement.classList.add('is-360-loading');
+          var now = Date.now();
+          var r = document.documentElement;
+          r.style.setProperty('--360-spin-delay', '-' + (now % 6400) + 'ms');
+          r.style.setProperty('--360-pulse-delay', '-' + (now % 1650) + 'ms');
+          r.style.setProperty('--360-halo-delay', '-' + (now % 2200) + 'ms');
+          r.classList.add('is-360-loading');
         }
       } catch (e) {}
     </script>
@@ -15,11 +20,44 @@
         display: none;
       }
       html.is-360-loading #pre-boot-curtain {
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         position: fixed;
         inset: 0;
         z-index: 80;
+        padding: 0 24px;
         background: radial-gradient(ellipse at 50% 45%, #30050b 0%, #120306 45%, #080808 100%);
+      }
+      .pre-360-mark {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      @media (min-width: 640px) {
+        .pre-360-mark { width: 90px; height: 90px; }
+      }
+      @media (min-width: 768px) {
+        .pre-360-mark { width: 108px; height: 108px; }
+      }
+      @keyframes preHalo {
+        0%, 100% { transform: translate3d(0,0,0) scale(0.92); opacity: 0.24; }
+        50% { transform: translate3d(0,0,0) scale(1.08); opacity: 0.46; }
+      }
+      @keyframes preSpin {
+        from { transform: rotate(0deg) translateZ(0); }
+        to { transform: rotate(360deg) translateZ(0); }
+      }
+      @keyframes preBeacon {
+        0% { transform: scale(0.9) translateZ(0); opacity: 0.68; }
+        100% { transform: scale(2.05) translateZ(0); opacity: 0; }
+      }
+      @keyframes preArrow {
+        0%, 100% { transform: translate3d(-0.8px,0.8px,0) scale(0.96); }
+        50% { transform: translate3d(1.9px,-1.9px,0) scale(1.08); }
       }
     </style>
     <link
@@ -68,7 +106,34 @@
     />
   </head>
   <body class="bg-[#080808] text-[#161616] antialiased selection:bg-[#e51b32] selection:text-white">
-    <div id="pre-boot-curtain" aria-hidden="true"></div>
+    <div id="pre-boot-curtain" aria-hidden="true">
+      <div class="pre-360-mark">
+        <span style="pointer-events:none;position:absolute;inset:0;border-radius:9999px;background:radial-gradient(circle at 46% 52%, rgba(229,27,50,0.4) 0%, rgba(229,27,50,0.08) 54%, transparent 74%);animation:preHalo 2.2s ease-in-out infinite;animation-delay:var(--360-halo-delay,0ms);will-change:transform,opacity;"></span>
+        <svg viewBox="0 0 120 120" style="position:relative;z-index:10;width:100%;height:100%;overflow:visible;">
+          <circle cx="54" cy="64" r="43.5" fill="none" stroke="rgba(229,27,50,0.18)" stroke-width="1.1" stroke-dasharray="3 5" />
+          <g transform="translate(0, 10)">
+            <g style="transform-box:view-box;transform-origin:54px 54px;animation:preSpin 6.4s linear infinite;animation-delay:var(--360-spin-delay,0ms);will-change:transform;">
+              <path d="M 70.25 51.13 L 91.00 45.34 A 38 38 0 0 1 91.00 62.66 L 70.25 56.87 A 16.5 16.5 0 0 0 70.25 51.13 Z" fill="#e51b32" />
+              <path d="M 67.52 63.46 L 86.29 74.04 A 38 38 0 0 1 74.04 86.29 L 63.46 67.52 A 16.5 16.5 0 0 0 67.52 63.46 Z" fill="#e51b32" />
+              <path d="M 56.87 70.25 L 62.66 91.00 A 38 38 0 0 1 45.34 91.00 L 51.13 70.25 A 16.5 16.5 0 0 0 56.87 70.25 Z" fill="#e51b32" />
+              <path d="M 44.54 67.52 L 33.96 86.29 A 38 38 0 0 1 21.71 74.04 L 40.48 63.46 A 16.5 16.5 0 0 0 44.54 67.52 Z" fill="#e51b32" />
+              <path d="M 37.75 56.87 L 17.00 62.66 A 38 38 0 0 1 17.00 45.34 L 37.75 51.13 A 16.5 16.5 0 0 0 37.75 56.87 Z" fill="#e51b32" />
+              <path d="M 40.48 44.54 L 21.71 33.96 A 38 38 0 0 1 33.96 21.71 L 44.54 40.48 A 16.5 16.5 0 0 0 40.48 44.54 Z" fill="#e51b32" />
+              <path d="M 51.13 37.75 L 45.34 17.00 A 38 38 0 0 1 62.66 17.00 L 56.87 37.75 A 16.5 16.5 0 0 0 51.13 37.75 Z" fill="#e51b32" />
+              <path d="M 63.46 40.48 L 74.04 21.71 A 38 38 0 0 1 86.29 33.96 L 67.52 44.54 A 16.5 16.5 0 0 0 63.46 40.48 Z" fill="#e51b32" />
+            </g>
+            <circle cx="54" cy="54" r="13.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+          </g>
+          <g transform="translate(93, 25)">
+            <circle cx="0" cy="0" r="10.5" fill="none" stroke="#e51b32" stroke-width="1.4" style="transform-box:view-box;transform-origin:0px 0px;animation:preBeacon 1.65s ease-out infinite;animation-delay:var(--360-pulse-delay,0ms);will-change:transform,opacity;" />
+            <circle cx="0" cy="0" r="10.5" fill="#e51b32" />
+            <g style="transform-box:view-box;transform-origin:0px 0px;animation:preArrow 1.65s cubic-bezier(0.22,1,0.36,1) infinite;animation-delay:var(--360-pulse-delay,0ms);will-change:transform;">
+              <path d="M -4.8 -1.2 L 5.0 -4.8 L 1.2 5.0 L -0.4 0.6 Z" fill="#FFFFFF" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/entries/brands.tsx"></script>
   </body>

@@ -1,5 +1,4 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useMemo } from 'react';
 
 interface BrandLoaderProps {
   variant?: 'splash' | 'route';
@@ -35,16 +34,25 @@ function createPetalPath(index: number, total = PETAL_COUNT): string {
 const PETAL_PATHS = Array.from({ length: PETAL_COUNT }, (_, i) => createPetalPath(i));
 
 /**
- * Pure-coded kinetic vector loader modeled after the 360 Management mark:
- * - 8-tooth precision crimson wheel rotating cleanly with harmonic blade shimmer
- * - Fixed upper-right red compass badge featuring a creative radar beacon pulse
- *   and forward directional thrust animation (no circular orbiting).
+ * Pure GPU-composited vector loader modeled after the 360 Management mark:
+ * Uses CSS transform/opacity keyframes synchronized to wall-clock phase so the
+ * spinning gear & directional pointer stay silky smooth (60/120fps) even across
+ * multi-page navigation and React hydration.
  */
 export const BrandApertureMark: React.FC<{ size?: number; className?: string }> = ({
   size,
   className = 'w-[66px] h-[66px] sm:w-[90px] sm:h-[90px] md:w-[104px] md:h-[104px]',
 }) => {
-  const prefersReduced = useReducedMotion();
+  // Synchronize CSS keyframe phase with wall-clock time so pre-boot HTML curtain
+  // and React BrandLoader match seamlessly without rotation reset/jump.
+  const phase = useMemo(() => {
+    const now = Date.now();
+    return {
+      spinDelay: `-${now % 6400}ms`,
+      pulseDelay: `-${now % 1650}ms`,
+      haloDelay: `-${now % 2200}ms`,
+    };
+  }, []);
 
   return (
     <div
@@ -54,16 +62,11 @@ export const BrandApertureMark: React.FC<{ size?: number; className?: string }> 
       role="status"
     >
       {/* Subtle Crimson Ambient Halo */}
-      <motion.span
+      <span
         aria-hidden="true"
-        animate={
-          prefersReduced
-            ? undefined
-            : { scale: [0.92, 1.08, 0.92], opacity: [0.24, 0.48, 0.24] }
-        }
-        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute inset-0 rounded-full"
+        className="pointer-events-none absolute inset-0 rounded-full loader-360-halo"
         style={{
+          animationDelay: phase.haloDelay,
           background:
             'radial-gradient(circle at 46% 52%, rgba(229,27,50,0.4) 0%, rgba(229,27,50,0.08) 54%, transparent 74%)',
         }}
@@ -83,109 +86,57 @@ export const BrandApertureMark: React.FC<{ size?: number; className?: string }> 
 
         {/* Rotating 8-Tooth Crimson Gear/Sun Wheel */}
         <g transform="translate(0, 10)">
-          <motion.g
-            animate={prefersReduced ? undefined : { rotate: [0, 360] }}
-            transition={{ duration: 7.2, repeat: Infinity, ease: 'linear' }}
-            style={{ transformOrigin: '54px 54px' }}
-          >
+          <g className="loader-360-wheel" style={{ animationDelay: phase.spinDelay }}>
             {PETAL_PATHS.map((d, idx) => (
-              <motion.path
+              <path
                 key={idx}
                 d={d}
                 fill="#e51b32"
-                animate={
-                  prefersReduced
-                    ? undefined
-                    : {
-                        opacity: [0.58, 1, 0.58],
-                        scale: [0.97, 1.03, 0.97],
-                      }
-                }
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  delay: idx * 0.14,
-                  ease: 'easeInOut',
-                }}
-                style={{ transformOrigin: '54px 54px' }}
+                className="loader-360-petal"
+                style={{ animationDelay: `${idx * 0.14}s` }}
               />
             ))}
-          </motion.g>
+          </g>
 
           {/* Inner Core Accent Ring */}
-          <motion.circle
+          <circle
             cx="54"
             cy="54"
             r="13.5"
             fill="none"
             stroke="rgba(255,255,255,0.16)"
             strokeWidth="1"
-            animate={prefersReduced ? undefined : { scale: [0.95, 1.04, 0.95] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '54px 54px' }}
           />
         </g>
 
-        {/* Creative Upper-Right Directional Arrow Emblem (Positioned statically like 360 logo, NO circular orbiting) */}
+        {/* Upper-Right Directional Arrow Emblem */}
         <g transform="translate(93, 25)">
-          {/* Radiating Sonic Beacon Pulse Waves */}
-          {!prefersReduced && (
-            <>
-              <motion.circle
-                cx="0"
-                cy="0"
-                r="10.5"
-                fill="none"
-                stroke="#e51b32"
-                strokeWidth="1.4"
-                animate={{ scale: [0.9, 2.05], opacity: [0.7, 0] }}
-                transition={{ duration: 1.65, repeat: Infinity, ease: 'easeOut' }}
-                style={{ transformOrigin: '0px 0px' }}
-              />
-              <motion.circle
-                cx="0"
-                cy="0"
-                r="10.5"
-                fill="none"
-                stroke="#ff5c6f"
-                strokeWidth="1"
-                animate={{ scale: [0.9, 1.85], opacity: [0.55, 0] }}
-                transition={{ duration: 1.65, delay: 0.55, repeat: Infinity, ease: 'easeOut' }}
-                style={{ transformOrigin: '0px 0px' }}
-              />
-            </>
-          )}
-
-          {/* Subtle Breathing Red Disc */}
-          <motion.circle
+          <circle
             cx="0"
             cy="0"
             r="10.5"
-            fill="#e51b32"
-            animate={prefersReduced ? undefined : { scale: [1, 1.07, 1] }}
-            transition={{ duration: 1.65, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '0px 0px' }}
+            fill="none"
+            stroke="#e51b32"
+            strokeWidth="1.4"
+            className="loader-360-beacon"
+            style={{ animationDelay: phase.pulseDelay }}
+          />
+          <circle
+            cx="0"
+            cy="0"
+            r="10.5"
+            fill="none"
+            stroke="#ff5c6f"
+            strokeWidth="1"
+            className="loader-360-beacon"
+            style={{ animationDelay: `calc(${phase.pulseDelay} - 550ms)` }}
           />
 
-          {/* White Directional Pointer Performing a Crisp Forward Boundary-Thrust Glide */}
-          <motion.g
-            animate={
-              prefersReduced
-                ? undefined
-                : {
-                    x: [-0.8, 1.9, -0.8],
-                    y: [0.8, -1.9, 0.8],
-                    scale: [0.96, 1.08, 0.96],
-                  }
-            }
-            transition={{ duration: 1.65, repeat: Infinity, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: '0px 0px' }}
-          >
-            <path
-              d="M -4.8 -1.2 L 5.0 -4.8 L 1.2 5.0 L -0.4 0.6 Z"
-              fill="#FFFFFF"
-            />
-          </motion.g>
+          <circle cx="0" cy="0" r="10.5" fill="#e51b32" />
+
+          <g className="loader-360-arrow" style={{ animationDelay: phase.pulseDelay }}>
+            <path d="M -4.8 -1.2 L 5.0 -4.8 L 1.2 5.0 L -0.4 0.6 Z" fill="#FFFFFF" />
+          </g>
         </g>
       </svg>
     </div>

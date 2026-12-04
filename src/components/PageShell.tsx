@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { BrowserRouter } from 'react-router-dom';
-import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react';
+import { MotionConfig, useReducedMotion } from 'motion/react';
 import { ErrorBoundary } from './ErrorBoundary';
 import { CmsProvider } from '../context/CmsContext';
 import { BrandLoader } from './BrandLoader';
@@ -54,29 +54,52 @@ function removePreBootCurtain(): void {
 export const PageShell: React.FC<PageShellProps> = ({ children }) => {
   const prefersReduced = useReducedMotion();
   const [{ shouldShow, isRouteTransition }] = useState(() => consumeInitialLoaderFlag());
-  const [loaderVisible, setLoaderVisible] = useState<boolean>(() => shouldShow && !prefersReduced);
+  const [overlayMounted, setOverlayMounted] = useState<boolean>(() => shouldShow && !prefersReduced);
+  const [overlayOpaque, setOverlayOpaque] = useState<boolean>(() => shouldShow && !prefersReduced);
   const [isExitingPage, setIsExitingPage] = useState<boolean>(false);
 
-  // Immediately hand off from the synchronous HTML pre-boot curtain to React's BrandLoader
-  useEffect(() => {
+  // Hand off from the synchronous HTML #pre-boot-curtain in the exact same paint frame
+  useLayoutEffect(() => {
     removePreBootCurtain();
   }, []);
 
-  // Dismiss the incoming page loader smoothly once page content is mounted underneath
+  // Dismiss the incoming loader curtain cleanly after underlying page paints
   useEffect(() => {
-    if (!loaderVisible || isExitingPage) return;
-    const holdDuration = isRouteTransition ? 320 : 480;
-    const timer = window.setTimeout(() => {
-      setLoaderVisible(false);
-    }, holdDuration);
-    return () => window.clearTimeout(timer);
-  }, [loaderVisible, isExitingPage, isRouteTransition]);
+    if (!overlayMounted || isExitingPage) return;
+
+    const holdMs = isRouteTransition ? 240 : 420;
+    let raf1 = 0;
+    let raf2 = 0;
+    let unmountTimer = 0;
+
+    const holdTimer = window.setTimeout(() => {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          setOverlayOpaque(false);
+          unmountTimer = window.setTimeout(() => {
+            setOverlayMounted(false);
+          }, 290);
+        });
+      });
+    }, holdMs);
+
+    return () => {
+      window.clearTimeout(holdTimer);
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      window.clearTimeout(unmountTimer);
+    };
+  }, [overlayMounted, isExitingPage, isRouteTransition]);
 
   // Listen for outgoing multi-page navigation events and bfcache Back/Forward restores
   useEffect(() => {
     const handleNavStart = () => {
       setIsExitingPage(true);
-      setLoaderVisible(true);
+      setOverlayMounted(true);
+      setOverlayOpaque(false);
+      window.requestAnimationFrame(() => {
+        setOverlayOpaque(true);
+      });
     };
 
     const handlePageShow = (event: PageTransitionEvent) => {
@@ -84,7 +107,8 @@ export const PageShell: React.FC<PageShellProps> = ({ children }) => {
       removePreBootCurtain();
       if (event.persisted) {
         setIsExitingPage(false);
-        setLoaderVisible(false);
+        setOverlayOpaque(false);
+        setOverlayMounted(false);
       }
     };
 
@@ -102,26 +126,18 @@ export const PageShell: React.FC<PageShellProps> = ({ children }) => {
         <CmsProvider>
           <BrowserRouter>{children}</BrowserRouter>
 
-          <AnimatePresence>
-            {loaderVisible && (
-              <motion.div
-                key="brand-page-loader"
-                initial={isExitingPage ? { opacity: 0 } : { opacity: 1 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{
-                  duration: isExitingPage ? 0.16 : 0.28,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className={`fixed inset-0 z-[80] ${
-                  isExitingPage ? 'pointer-events-auto' : 'pointer-events-none'
-                }`}
-                style={{ willChange: 'opacity' }}
-              >
-                <BrandLoader variant="splash" />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {overlayMounted && (
+            <div
+              className={`fixed inset-0 z-[80] transition-opacity ${
+                isExitingPage
+                  ? 'duration-150 ease-out pointer-events-auto'
+                  : 'duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none'
+              } ${overlayOpaque ? 'opacity-100' : 'opacity-0'}`}
+              style={{ willChange: 'opacity' }}
+            >
+              <BrandLoader variant="splash" />
+            </div>
+          )}
         </CmsProvider>
       </MotionConfig>
     </ErrorBoundary>
