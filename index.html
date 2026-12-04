@@ -3,6 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        if (sessionStorage.getItem('360_nav_loading') || !sessionStorage.getItem('360_seen_intro')) {
+          document.documentElement.classList.add('is-360-loading');
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      #pre-boot-curtain {
+        display: none;
+      }
+      html.is-360-loading #pre-boot-curtain {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: radial-gradient(ellipse at 50% 45%, #30050b 0%, #120306 45%, #080808 100%);
+      }
+    </style>
     <link
       rel="icon"
       type="image/png"
@@ -71,7 +90,8 @@
     />
   </head>
   <body class="bg-[#080808] text-[#161616] antialiased selection:bg-[#e51b32] selection:text-white">
+    <div id="pre-boot-curtain" aria-hidden="true"></div>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/entries/home.tsx"></script>
   </body>
 </html>

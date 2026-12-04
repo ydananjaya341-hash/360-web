@@ -27,7 +27,13 @@ export function sanitizeSlug(input: string, fallback = 'item'): string {
 export function normalizeRoutePath(routePath: string): string {
   const raw = String(routePath || '/').trim().split('?')[0].split('#')[0];
   const withLeading = raw.startsWith('/') ? raw : `/${raw}`;
-  const collapsed = withLeading.replace(/\/{2,}/g, '/');
+  let collapsed = withLeading.replace(/\/{2,}/g, '/');
+  if (collapsed === '/index.html') {
+    return '/';
+  }
+  if (collapsed.endsWith('/index.html')) {
+    collapsed = collapsed.slice(0, -'/index.html'.length) || '/';
+  }
   if (collapsed.length > 1 && collapsed.endsWith('/')) {
     return collapsed.slice(0, -1);
   }

@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/brands/:path*",
+      "destination": "/brands/index.html"
+    },
+    {
+      "source": "/news/:path*",
+      "destination": "/news/index.html"
+    },
+    {
       "source": "/((?!assets/|news-journal\\.json|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }

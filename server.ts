@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { createApiApp } from './server/createApp';
 import { ensurePublicCmsLoaded, getPublicCmsPayload } from './server/store';
-import { normalizeRoutePath, resolveSeoMeta } from './src/utils/cmsHelpers';
+import { normalizeRoutePath, resolveSeoMeta, stripSitePrefix } from './src/utils/cmsHelpers';
 
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -17,9 +17,67 @@ function escapeHtmlAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+function resolvePageHtmlPath(baseDir: string, reqPath: string): string {
+  const cleanPath = stripSitePrefix(normalizeRoutePath(reqPath));
+
+  // In production, prefer an exact pre-generated sub-page HTML (e.g. dist/news/<slug>/index.html)
+  if (cleanPath !== '/') {
+    const exactCandidate = path.resolve(baseDir, cleanPath.slice(1), 'index.html');
+    if (fs.existsSync(exactCandidate)) {
+      return exactCandidate;
+    }
+  }
+
+  if (cleanPath === '/about') {
+    return path.resolve(baseDir, 'about', 'index.html');
+  }
+  if (cleanPath === '/brands' || cleanPath.startsWith('/brands/')) {
+    return path.resolve(baseDir, 'brands', 'index.html');
+  }
+  if (cleanPath === '/services') {
+    return path.resolve(baseDir, 'brands', 'index.html');
+  }
+  if (cleanPath === '/news' || cleanPath.startsWith('/news/')) {
+    return path.resolve(baseDir, 'news', 'index.html');
+  }
+  if (cleanPath === '/portfolio') {
+    return path.resolve(baseDir, 'portfolio', 'index.html');
+  }
+  if (cleanPath === '/clients') {
+    return path.resolve(baseDir, 'clients', 'index.html');
+  }
+  if (cleanPath === '/contact') {
+    return path.resolve(baseDir, 'contact', 'index.html');
+  }
+
+  return path.resolve(baseDir, 'index.html');
+}
+
+function isPageHtmlRequest(reqPath: string): boolean {
+  if (
+    reqPath.startsWith('/api/') ||
+    reqPath.startsWith('/@') ||
+    reqPath.startsWith('/src/') ||
+    reqPath.startsWith('/node_modules/') ||
+    reqPath.startsWith('/assets/') ||
+    reqPath === '/sitemap.xml' ||
+    reqPath === '/robots.txt' ||
+    reqPath === '/news-journal.json'
+  ) {
+    return false;
+  }
+
+  // Allow extensionless page routes or explicit .html files; let all other file extensions pass to static/Vite middleware
+  const hasFileExt = /\.[a-z0-9]+$/i.test(reqPath);
+  if (hasFileExt && !reqPath.endsWith('.html')) {
+    return false;
+  }
+  return true;
+}
+
 function injectDynamicSeoIntoHtml(baseHtml: string, reqPath: string): string {
   const cms = getPublicCmsPayload();
-  const normalizedPath = normalizeRoutePath(reqPath);
+  const normalizedPath = stripSitePrefix(normalizeRoutePath(reqPath));
   const siteOrigin = (cms.settings.company.siteOrigin || 'https://360management.lk').replace(
     /\/+$/,
     ''
@@ -155,14 +213,16 @@ async function startServer() {
       appType: 'custom',
     });
 
-    app.use(vite.middlewares);
-
+    // Handle HTML page routes BEFORE vite.middlewares so Vite's static server
+    // never serves raw untransformed subdirectory index.html files directly.
     app.use(async (req, res, next) => {
-      if (req.method !== 'GET') return next();
+      if (req.method !== 'GET' || !isPageHtmlRequest(req.path)) return next();
       try {
         await ensurePublicCmsLoaded();
-        const indexPath = path.resolve(process.cwd(), 'index.html');
-        let template = fs.readFileSync(indexPath, 'utf8');
+        const pageHtmlPath = resolvePageHtmlPath(process.cwd(), req.path);
+        const fallbackIndex = path.resolve(process.cwd(), 'index.html');
+        const targetPath = fs.existsSync(pageHtmlPath) ? pageHtmlPath : fallbackIndex;
+        let template = fs.readFileSync(targetPath, 'utf8');
         template = await vite.transformIndexHtml(req.originalUrl, template);
         const html = injectDynamicSeoIntoHtml(template, req.path);
         res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
@@ -171,19 +231,23 @@ async function startServer() {
         next(err);
       }
     });
+
+    app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    const indexPath = path.resolve(distDir, 'index.html');
+    const fallbackIndex = path.resolve(distDir, 'index.html');
     app.use(express.static(distDir, { index: false, maxAge: '7d' }));
 
     app.use(async (req, res, next) => {
       if (req.method !== 'GET') return next();
-      if (!fs.existsSync(indexPath)) {
+      if (!fs.existsSync(fallbackIndex)) {
         res.status(500).send('Production build not found. Run npm run build first.');
         return;
       }
       await ensurePublicCmsLoaded();
-      const template = fs.readFileSync(indexPath, 'utf8');
+      const pageHtmlPath = resolvePageHtmlPath(distDir, req.path);
+      const targetPath = fs.existsSync(pageHtmlPath) ? pageHtmlPath : fallbackIndex;
+      const template = fs.readFileSync(targetPath, 'utf8');
       const html = injectDynamicSeoIntoHtml(template, req.path);
       res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(html);
     });

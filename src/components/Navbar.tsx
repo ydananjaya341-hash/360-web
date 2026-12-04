@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion, useScroll } from 'motion/react';
 import { BrandWordmark360 } from './BrandMarks';
 import { PageLink } from './PageLink';
-import { EASE_CINEMATIC, EASE_HOVER } from './MotionPrimitives';
+import { EASE_HOVER } from './MotionPrimitives';
 import { stripSitePrefix } from '../utils/cmsHelpers';
+import { navigateWithTransition } from '../utils/navigationTransition';
 
 const PRIMARY_NAV_LINKS = [
   { label: 'Home', to: '/' },
@@ -24,7 +25,6 @@ export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
   const prefersReduced = useReducedMotion();
   const { scrollY } = useScroll();
 
@@ -50,16 +50,11 @@ export const Navbar: React.FC = () => {
         return;
       }
     }
-    navigate('/contact');
+    navigateWithTransition('/contact');
   };
 
   return (
-    <motion.header
-      initial={prefersReduced ? false : { opacity: 0, y: -14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, ease: EASE_CINEMATIC }}
-      className="fixed top-[10px] sm:top-[14px] left-1/2 -translate-x-1/2 w-[94%] max-w-[1340px] z-50"
-    >
+    <header className="fixed top-[10px] sm:top-[14px] left-1/2 -translate-x-1/2 w-[94%] max-w-[1340px] z-50">
       <div
         className={`h-[62px] sm:h-[70px] px-4 sm:px-7 bg-white rounded-[9px] flex items-center justify-between gap-4 transition-shadow duration-300 ${
           scrolled
@@ -180,6 +175,6 @@ export const Navbar: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 };

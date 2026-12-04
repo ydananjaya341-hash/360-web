@@ -6,56 +6,37 @@ import { defineConfig } from 'vite';
 
 interface SeoRouteMeta {
   route: string;
+  baseHtmlKey: 'brands' | 'news';
   title: string;
   description: string;
   ogType?: 'website' | 'article';
 }
 
-const STATIC_SEO_ROUTES: SeoRouteMeta[] = [
-  {
-    route: '/news',
-    title: 'News & Insights | 360 Management',
-    description:
-      'Official 360 Management Corporate News & Briefings across marketing, technology, finance, and human resources.',
-  },
-  {
-    route: '/brands',
-    title: 'Our Ecosystem of Brands | 360 Management',
-    description:
-      'Explore the specialized brands within 360 Management: Rewave Studio, NEXCEN, BizFin Corporate, and Hire Now Lanka.',
-  },
-  {
-    route: '/about',
-    title: 'About Us | 360 Management',
-    description:
-      'Discover 360 Management (Pvt) Ltd., our integrated corporate model, vision, governance principles, and brand ecosystem in Kelaniya, Sri Lanka.',
-  },
-  {
-    route: '/contact',
-    title: 'Contact Us | 360 Management',
-    description:
-      'Contact 360 Management (Pvt) Ltd. in Kelaniya, Sri Lanka or submit a corporate enquiry to contact@360management.lk.',
-  },
+const STATIC_BRAND_ROUTES: SeoRouteMeta[] = [
   {
     route: '/brands/rewave-studio',
+    baseHtmlKey: 'brands',
     title: 'Rewave Studio — Marketing, Creative & Digital Content | 360 Management',
     description:
       'Rewave Studio delivers brand identity systems, commercial video production, and strategic digital marketing campaigns.',
   },
   {
     route: '/brands/nexcen',
+    baseHtmlKey: 'brands',
     title: 'NEXCEN — Technology & Digital Solutions | 360 Management',
     description:
       'NEXCEN delivers custom web engineering, enterprise resource planning, and workflow automation as part of 360 Management.',
   },
   {
     route: '/brands/bizfin-corporate',
+    baseHtmlKey: 'brands',
     title: 'BizFin Corporate — Finance, Accounting & Corporate Services | 360 Management',
     description:
       'BizFin Corporate delivers structured bookkeeping, management accounting, statutory compliance support, and financial planning.',
   },
   {
     route: '/brands/hire-now-lanka',
+    baseHtmlKey: 'brands',
     title: 'Hire Now Lanka — HR, Recruitment & Manpower Solutions | 360 Management',
     description:
       'Hire Now Lanka delivers end-to-end talent acquisition, HR policy structuring, and dependable manpower coordination across Sri Lanka.',
@@ -132,8 +113,8 @@ export default defineConfig(() => {
           }
         },
       },
-      // Generates dedicated SEO HTML entry points per route + 404.html fallback
-      // so direct links, crawlers, and browser refreshes always resolve cleanly with unique metadata.
+      // Generates dedicated SEO HTML sub-pages for brand details and news articles
+      // using their matching section HTML bundle (/brands/index.html or /news/index.html).
       {
         name: 'generate-seo-route-html',
         apply: 'build',
@@ -142,13 +123,22 @@ export default defineConfig(() => {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
-          const indexPath = path.resolve(distDir, 'index.html');
-          if (!fs.existsSync(indexPath)) {
+          const rootIndexPath = path.resolve(distDir, 'index.html');
+          const brandsIndexPath = path.resolve(distDir, 'brands', 'index.html');
+          const newsIndexPath = path.resolve(distDir, 'news', 'index.html');
+          if (!fs.existsSync(rootIndexPath)) {
             return;
           }
 
-          const baseHtml = fs.readFileSync(indexPath, 'utf-8');
-          const routes: SeoRouteMeta[] = [...STATIC_SEO_ROUTES];
+          const rootHtml = fs.readFileSync(rootIndexPath, 'utf-8');
+          const brandsHtml = fs.existsSync(brandsIndexPath)
+            ? fs.readFileSync(brandsIndexPath, 'utf-8')
+            : rootHtml;
+          const newsHtml = fs.existsSync(newsIndexPath)
+            ? fs.readFileSync(newsIndexPath, 'utf-8')
+            : rootHtml;
+
+          const routes: SeoRouteMeta[] = [...STATIC_BRAND_ROUTES];
 
           // Include all published news articles from public/news-journal.json
           const journalPath = path.resolve(__dirname, 'public/news-journal.json');
@@ -161,6 +151,7 @@ export default defineConfig(() => {
                 if (article.slug && article.title) {
                   routes.push({
                     route: `/news/${article.slug}`,
+                    baseHtmlKey: 'news',
                     title: `${article.title} | 360 Management Journal`,
                     description:
                       article.shortIntro ||
@@ -179,14 +170,28 @@ export default defineConfig(() => {
             if (!cleanRoute) continue;
             const routeDir = path.resolve(distDir, cleanRoute);
             fs.mkdirSync(routeDir, { recursive: true });
-            fs.writeFileSync(path.resolve(routeDir, 'index.html'), injectSeoMeta(baseHtml, meta));
+            const templateHtml = meta.baseHtmlKey === 'brands' ? brandsHtml : newsHtml;
+            fs.writeFileSync(path.resolve(routeDir, 'index.html'), injectSeoMeta(templateHtml, meta));
           }
 
-          // Write 404.html copy so static hosts serve the SPA cleanly for future dynamic Supabase slugs
-          fs.writeFileSync(path.resolve(distDir, '404.html'), baseHtml);
+          // Write 404.html copy cleanly
+          fs.writeFileSync(path.resolve(distDir, '404.html'), rootHtml);
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          about: path.resolve(__dirname, 'about/index.html'),
+          brands: path.resolve(__dirname, 'brands/index.html'),
+          news: path.resolve(__dirname, 'news/index.html'),
+          portfolio: path.resolve(__dirname, 'portfolio/index.html'),
+          clients: path.resolve(__dirname, 'clients/index.html'),
+          contact: path.resolve(__dirname, 'contact/index.html'),
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

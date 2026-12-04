@@ -19,6 +19,16 @@
   force = true
 
 [[redirects]]
+  from = "/brands/*"
+  to = "/brands/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/news/*"
+  to = "/news/index.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

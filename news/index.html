@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        if (sessionStorage.getItem('360_nav_loading') || !sessionStorage.getItem('360_seen_intro')) {
+          document.documentElement.classList.add('is-360-loading');
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      #pre-boot-curtain {
+        display: none;
+      }
+      html.is-360-loading #pre-boot-curtain {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: radial-gradient(ellipse at 50% 45%, #30050b 0%, #120306 45%, #080808 100%);
+      }
+    </style>
+    <link
+      rel="icon"
+      type="image/png"
+      href="/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5_e4752958.png"
+    />
+    <link
+      rel="shortcut icon"
+      type="image/png"
+      href="/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5_e4752958.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5_e4752958.png"
+    />
+    <title>News &amp; Insights | 360 Management</title>
+    <meta
+      name="description"
+      content="Official 360 Management Corporate News & Briefings across marketing, technology, finance, and human resources."
+    />
+    <link rel="canonical" href="https://360management.lk/news" />
+    <meta property="og:site_name" content="360 Management" />
+    <meta property="og:title" content="News &amp; Insights | 360 Management" />
+    <meta
+      property="og:description"
+      content="Official 360 Management Corporate News & Briefings across marketing, technology, finance, and human resources."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://360management.lk/news" />
+    <meta
+      property="og:image"
+      content="https://360management.lk/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="News &amp; Insights | 360 Management" />
+    <meta
+      name="twitter:description"
+      content="Official 360 Management Corporate News & Briefings across marketing, technology, finance, and human resources."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Lobster+Two:ital,wght@0,400;1,400;1,700&family=Montserrat:ital,wght@0,400..800;1,600;1,700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,500;1,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#080808] text-[#161616] antialiased selection:bg-[#e51b32] selection:text-white">
+    <div id="pre-boot-curtain" aria-hidden="true"></div>
+    <div id="root"></div>
+    <script type="module" src="/src/entries/news.tsx"></script>
+  </body>
+</html>

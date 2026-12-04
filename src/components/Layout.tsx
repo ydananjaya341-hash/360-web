@@ -1,14 +1,16 @@
 import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppWidget } from './WhatsAppWidget';
 import { CookieConsent } from './CookieConsent';
 
-export const Layout: React.FC = () => {
+interface LayoutProps {
+  children?: React.ReactNode;
+}
+
+export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { pathname } = useLocation();
-  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -26,14 +28,7 @@ export const Layout: React.FC = () => {
       <Navbar />
 
       <main id="main-content" className="flex-1 w-full min-w-0">
-        <motion.div
-          key={pathname}
-          initial={prefersReduced ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Outlet />
-        </motion.div>
+        {children ?? <Outlet />}
       </main>
 
       <Footer />
