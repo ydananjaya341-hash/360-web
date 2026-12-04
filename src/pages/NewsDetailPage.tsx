@@ -17,15 +17,14 @@ import { sanitizeSafeUrl, sanitizeSlug } from '../utils/cmsHelpers';
 /**
  * Continuous Auto-Scrolling "More News" Carousel rendered below individual News articles (/news/:slug).
  * - Smoothly auto-scrolls continuously on BOTH mobile and desktop viewports
- * - Mobile (< 1024px): displays 2 news cards simultaneously side-by-side
- * - Desktop (>= 1024px): displays 3 news cards cleanly side-by-side
- * - Supports finger touch-swipe, mouse click-drag, and Prev/Next nudge buttons
+ * - Pauses automatically when scrolled out of view to keep mobile scrolling fast
+ * - Strictly overflow-contained so mobile viewports never zoom out or overflow horizontally
  */
 const MoreNewsCard: React.FC<{ item: CmsNewsArticle }> = ({ item }) => (
-  <div className="shrink-0 w-[calc(50vw-22px)] sm:w-[calc(50vw-54px)] md:w-[290px] lg:w-[310px] flex select-none">
+  <div className="shrink-0 w-[76vw] max-w-[285px] sm:w-[270px] md:w-[290px] lg:w-[310px] flex select-none">
     <PageLink
       to={`/news/${item.slug}`}
-      className="group w-full rounded-[14px] sm:rounded-[16px] bg-white border border-neutral-200/90 p-2.5 sm:p-4 flex flex-col justify-between shadow-[0_8px_24px_-10px_rgba(0,0,0,0.12)] hover:border-neutral-300 hover:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.18)] transition-all duration-300 text-left"
+      className="group w-full rounded-[14px] sm:rounded-[16px] bg-white border border-neutral-200/90 p-3.5 sm:p-4 flex flex-col justify-between shadow-[0_8px_24px_-10px_rgba(0,0,0,0.12)] hover:border-neutral-300 hover:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.18)] transition-all duration-300 text-left"
     >
       <div>
         <div className="rounded-[10px] sm:rounded-[12px] overflow-hidden bg-neutral-100 aspect-[16/10]">
@@ -42,27 +41,27 @@ const MoreNewsCard: React.FC<{ item: CmsNewsArticle }> = ({ item }) => (
           />
         </div>
 
-        <h3 className="mt-2.5 sm:mt-3.5 font-display text-[12.5px] sm:text-[15px] font-bold text-[#161616] leading-snug line-clamp-2 group-hover:text-[#e51b32] transition-colors">
+        <h3 className="mt-3 sm:mt-3.5 font-display text-[14px] sm:text-[15px] font-bold text-[#161616] leading-snug line-clamp-2 group-hover:text-[#e51b32] transition-colors">
           {item.title}
         </h3>
 
-        <p className="mt-1 text-[10px] sm:text-[11px] font-medium text-[#55555a]">
+        <p className="mt-1 text-[11px] font-medium text-[#55555a]">
           {item.publishedLabel}
         </p>
 
-        <div className="mt-1.5 sm:mt-2">
-          <span className="inline-block px-2.5 sm:px-3.5 py-0.5 rounded-full bg-[#e51b32] text-white font-display text-[9px] sm:text-[10px] font-semibold">
+        <div className="mt-2">
+          <span className="inline-block px-3 sm:px-3.5 py-0.5 rounded-full bg-[#e51b32] text-white font-display text-[10px] font-semibold">
             {item.category}
           </span>
         </div>
 
-        <p className="mt-2 text-[11px] sm:text-[12px] text-[#3a3a40] leading-relaxed line-clamp-2 sm:line-clamp-3 text-justify">
+        <p className="mt-2 text-[12px] text-[#3a3a40] leading-relaxed line-clamp-3 text-left sm:text-justify">
           {item.shortIntro}
         </p>
       </div>
 
       <div className="mt-3 pt-1 flex justify-end">
-        <span className="inline-flex items-center gap-1 text-[11px] sm:text-[12px] font-semibold text-[#e51b32] group-hover:translate-x-0.5 transition-transform">
+        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#e51b32] group-hover:translate-x-0.5 transition-transform">
           <span>Read More</span>
           <ArrowRight className="w-3 h-3" aria-hidden="true" />
         </span>
@@ -76,6 +75,7 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const groupRef = useRef<HTMLDivElement | null>(null);
   const isHoveredRef = useRef(false);
+  const isVisibleRef = useRef(true);
   const pausedUntilRef = useRef(0);
   const dragStateRef = useRef<{
     active: boolean;
@@ -113,6 +113,11 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
     let carry = 0;
 
     const tick = (now: number) => {
+      if (!isVisibleRef.current) {
+        rafId = 0;
+        return;
+      }
+
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -135,11 +140,25 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
       rafId = requestAnimationFrame(tick);
     };
 
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        isVisibleRef.current = visible;
+        if (visible && !rafId) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(el);
+
     rafId = requestAnimationFrame(tick);
 
     return () => {
       window.clearTimeout(initTimer);
-      cancelAnimationFrame(rafId);
+      io.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [articles.length, prefersReduced]);
 
@@ -166,7 +185,7 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
     const el = scrollerRef.current;
     if (!el) return;
     pauseBriefly(2200);
-    const delta = Math.max(220, el.clientWidth * 0.5);
+    const delta = Math.max(220, el.clientWidth * 0.65);
     el.scrollBy({ left: dir === 'next' ? delta : -delta, behavior: 'smooth' });
   };
 
@@ -208,9 +227,9 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
     <section
       id="more-news"
       aria-label="More News"
-      className="bg-white text-[#161616] pt-4 pb-16 sm:pb-20 px-4 sm:px-[5.5%]"
+      className="bg-white text-[#161616] pt-4 pb-16 sm:pb-20 px-4 sm:px-[5.5%] overflow-hidden"
     >
-      <div className="max-w-[1040px] mx-auto">
+      <div className="max-w-[1040px] mx-auto min-w-0">
         <div className="flex items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-8">
           <div className="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
             <h2 className="font-display text-[20px] sm:text-[26px] font-extrabold text-[#161616] tracking-tight shrink-0">
@@ -247,7 +266,7 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
         </div>
 
         {prefersReduced ? (
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {articles.map((item) => (
               <MoreNewsCard key={item.id} item={item} />
             ))}
@@ -277,17 +296,17 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
               }
             }}
             style={{ touchAction: 'pan-x pan-y' }}
-            className="relative overflow-x-auto no-scrollbar py-2 cursor-grab active:cursor-grabbing"
+            className="relative w-full overflow-x-auto no-scrollbar py-2 cursor-grab active:cursor-grabbing"
             aria-label="More News auto-scrolling showcase"
           >
             <div className="flex w-max items-stretch">
-              <div ref={groupRef} className="flex items-stretch shrink-0 gap-3 sm:gap-5 pr-3 sm:pr-5">
+              <div ref={groupRef} className="flex items-stretch shrink-0 gap-3.5 sm:gap-5 pr-3.5 sm:pr-5">
                 {articles.map((item) => (
                   <MoreNewsCard key={`mn-a-${item.id}`} item={item} />
                 ))}
               </div>
               <div
-                className="flex items-stretch shrink-0 gap-3 sm:gap-5 pr-3 sm:pr-5"
+                className="flex items-stretch shrink-0 gap-3.5 sm:gap-5 pr-3.5 sm:pr-5"
                 aria-hidden="true"
               >
                 {articles.map((item) => (
@@ -295,7 +314,7 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
                 ))}
               </div>
               <div
-                className="flex items-stretch shrink-0 gap-3 sm:gap-5 pr-3 sm:pr-5"
+                className="flex items-stretch shrink-0 gap-3.5 sm:gap-5 pr-3.5 sm:pr-5"
                 aria-hidden="true"
               >
                 {articles.map((item) => (
@@ -432,12 +451,13 @@ export const NewsDetailPage: React.FC = () => {
           </PageLink>
 
           <motion.article
-            initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+            key={article.id}
+            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.58, ease: EASE_CINEMATIC }}
+            transition={{ duration: 0.45, ease: EASE_CINEMATIC }}
             className="rounded-[16px] sm:rounded-[20px] bg-[#f4f4f6] text-[#161616] border border-neutral-200/90 p-4 sm:p-8 lg:p-10 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.28)]"
           >
-            {/* 2-Column Editorial Header matching 360 News Design V1 */}
+            {/* 2-Column Editorial Header (1 column on mobile, 2 columns on md+) */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 md:gap-8 items-center">
               <div className="md:col-span-6">
                 <div className="group rounded-[12px] sm:rounded-[14px] overflow-hidden bg-neutral-200 aspect-[16/10] shadow-sm">
@@ -495,8 +515,8 @@ export const NewsDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Full-Width Article Content with Clean Justified Margins */}
-            <div className="mt-7 sm:mt-8 space-y-4 text-[13.5px] sm:text-[15px] leading-[1.74] text-[#1f1f24] text-justify">
+            {/* Full-Width Article Content (Left-aligned on mobile for readability, justified on sm+) */}
+            <div className="mt-6 sm:mt-8 space-y-4 text-[13.5px] sm:text-[15px] leading-[1.74] text-[#1f1f24] text-left sm:text-justify">
               {bodyParagraphs.map((paragraph, idx) => (
                 <p
                   key={idx}
@@ -511,7 +531,7 @@ export const NewsDetailPage: React.FC = () => {
                   <p className="font-semibold text-[#161616]">
                     {article.highlightsHeading || 'Key Highlights:'}
                   </p>
-                  <ul className="list-disc pl-6 space-y-1.5 text-[#1f1f24] text-justify">
+                  <ul className="list-disc pl-5 sm:pl-6 space-y-1.5 text-[#1f1f24] text-left sm:text-justify">
                     {article.keyHighlights.map((highlight) => (
                       <li key={highlight}>{highlight}</li>
                     ))}
@@ -528,7 +548,7 @@ export const NewsDetailPage: React.FC = () => {
                 initial={prefersReduced ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={VIEWPORT_REVEAL}
-                transition={{ duration: 0.48, ease: EASE_CINEMATIC }}
+                transition={{ duration: 0.44, ease: EASE_CINEMATIC }}
                 className="mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-neutral-200 space-y-3.5 sm:space-y-4"
               >
                 <h2 className="font-display text-[15.5px] sm:text-lg font-bold text-[#161616]">
@@ -546,7 +566,7 @@ export const NewsDetailPage: React.FC = () => {
                         <img
                           src={media.src}
                           alt={media.alt}
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           referrerPolicy="no-referrer"
                           className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion, useScroll } from 'motion/react';
 import { BrandWordmark360 } from './BrandMarks';
@@ -24,6 +24,7 @@ export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const prefersReduced = useReducedMotion();
   const { scrollY } = useScroll();
 
@@ -40,14 +41,16 @@ export const Navbar: React.FC = () => {
   const isHomeRoute = stripSitePrefix(location.pathname) === '/';
 
   const handleGetInTouch = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setMobileOpen(false);
     if (isHomeRoute) {
       const target = document.getElementById('contact');
       if (target) {
-        e.preventDefault();
         target.scrollIntoView({ behavior: 'smooth' });
-        setMobileOpen(false);
+        return;
       }
     }
+    navigate('/contact');
   };
 
   return (

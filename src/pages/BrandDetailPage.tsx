@@ -23,7 +23,7 @@ export const BrandDetailPage: React.FC = () => {
   const brand = cms.brands.find((item) => item.slug === brandSlug);
 
   if (!brand && isLoaded) {
-    return <Navigate to="/site/brands" replace />;
+    return <Navigate to="/brands" replace />;
   }
 
   if (!brand) {

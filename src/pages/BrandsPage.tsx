@@ -167,13 +167,14 @@ const InteractiveTabletShowcase: React.FC<{ logo360Src: string }> = ({ logo360Sr
     if (!ctx) return;
 
     let rafId = 0;
+    let isVisible = true;
     let width = 0;
     let height = 0;
     const startTime = performance.now();
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       width = rect.width;
       height = rect.height;
       canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -191,7 +192,25 @@ const InteractiveTabletShowcase: React.FC<{ logo360Src: string }> = ({ logo360Sr
     const ro = new ResizeObserver(resize);
     ro.observe(container);
 
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const nextVisible = Boolean(entry?.isIntersecting);
+        if (nextVisible && !isVisible) {
+          isVisible = true;
+          rafId = requestAnimationFrame(render);
+        } else {
+          isVisible = nextVisible;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(container);
+
     const render = (now: number) => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       const t = (now - startTime) * 0.001;
       ctx.clearRect(0, 0, width, height);
 
@@ -614,6 +633,7 @@ const InteractiveTabletShowcase: React.FC<{ logo360Src: string }> = ({ logo360Sr
       if (rafId) cancelAnimationFrame(rafId);
       cancelTouchTimers();
       ro.disconnect();
+      io.disconnect();
       container.removeEventListener('pointerenter', handlePointerEnter);
       container.removeEventListener('pointerdown', handlePointerDown);
       container.removeEventListener('pointermove', handlePointerMove);
@@ -634,7 +654,7 @@ const InteractiveTabletShowcase: React.FC<{ logo360Src: string }> = ({ logo360Sr
       <div className="relative w-full aspect-[3/2]">
         {/* Tablet Metallic Bezel Base Layer (z-10) */}
         <img
-          src="/assets/aistudio/TAB_Png_afcf1d23.png"
+          src="/assets/360-management/TAB_Png_afcf1d23.png"
           alt="360 Management Tablet Showcase"
           fetchPriority="high"
           decoding="async"

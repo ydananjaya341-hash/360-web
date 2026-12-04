@@ -361,7 +361,7 @@ export const AboutPage: React.FC = () => {
             className="mt-7 sm:mt-9 rounded-[16px] sm:rounded-[20px] overflow-hidden shadow-[0_22px_54px_-16px_rgba(0,0,0,0.28)] bg-[#111111] aspect-[16/9.4]"
           >
             <img
-              src="/assets/aistudio/future-visions-business-technology-concept.jpg_c7a93b23.jpeg"
+              src="/assets/360-management/future-visions-business-technology-concept.jpg_c7a93b23.jpeg"
               alt="360 Management executive overlooking modern metropolitan skyline"
               fetchPriority="high"
               loading="eager"

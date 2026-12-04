@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { buildDefaultPublicCmsData } from '../data/defaultCmsState';
 import type { CmsPublicData } from '../types/cms';
 
@@ -10,9 +10,19 @@ interface CmsContextValue {
 
 const CmsContext = createContext<CmsContextValue | null>(null);
 
+function cmsContentSignature(data: CmsPublicData): string {
+  const { updatedAtIso: _ignored, ...rest } = data;
+  return JSON.stringify(rest);
+}
+
 export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cms, setCms] = useState<CmsPublicData>(() => buildDefaultPublicCmsData());
   const [isLoaded, setIsLoaded] = useState(false);
+  const signatureRef = useRef<string>('');
+
+  if (!signatureRef.current) {
+    signatureRef.current = cmsContentSignature(cms);
+  }
 
   const refreshCms = useCallback(async () => {
     try {
@@ -20,7 +30,11 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!response.ok) return;
       const data = (await response.json()) as CmsPublicData;
       if (data && data.settings && Array.isArray(data.brands)) {
-        setCms(data);
+        const nextSig = cmsContentSignature(data);
+        if (nextSig !== signatureRef.current) {
+          signatureRef.current = nextSig;
+          setCms(data);
+        }
       }
     } catch {
       // Keep bundled defaults cleanly if API is unreachable during static fallback

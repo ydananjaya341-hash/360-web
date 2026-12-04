@@ -13,7 +13,7 @@ export const EASE_HOVER: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export const VIEWPORT_REVEAL = {
   once: true,
-  amount: 0.18,
+  amount: 'some',
 } as const;
 
 interface TiltGlowCardProps {

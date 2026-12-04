@@ -1047,10 +1047,16 @@ export const FeedbacksSection: React.FC = () => {
     const initTimer = window.setTimeout(syncMiddle, 50);
 
     let rafId = 0;
+    let isVisible = true;
     let lastTime = performance.now();
     let carry = 0;
 
     const tick = (now: number) => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
+
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -1074,11 +1080,25 @@ export const FeedbacksSection: React.FC = () => {
       rafId = requestAnimationFrame(tick);
     };
 
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        isVisible = visible;
+        if (visible && !rafId) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(el);
+
     rafId = requestAnimationFrame(tick);
 
     return () => {
       window.clearTimeout(initTimer);
-      cancelAnimationFrame(rafId);
+      io.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [feedbacks.length, prefersReduced]);
 
