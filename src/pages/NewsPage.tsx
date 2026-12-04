@@ -5,11 +5,14 @@ import { PageMeta } from '../components/PageMeta';
 import { PageLink } from '../components/PageLink';
 import { EnquirySection } from '../components/EnquirySection';
 import { EASE_CINEMATIC, EASE_HOVER, VIEWPORT_REVEAL } from '../components/MotionPrimitives';
+import { DEFAULT_JOURNAL_ARTICLES } from '../data/newsJournal';
 import { useCms } from '../context/CmsContext';
 
 const ALL_NEWS_LABEL = 'All News';
 const INITIAL_GRID_COUNT = 4;
 const LOAD_MORE_STEP = 4;
+const HERO_ARTICLE_ID = 'news-one-company-four-solutions';
+const HERO_ARTICLE_SLUG = 'one-company-four-integrated-management-solutions';
 
 export const NewsPage: React.FC = () => {
   const { cms } = useCms();
@@ -55,15 +58,47 @@ export const NewsPage: React.FC = () => {
     return list;
   }, [cms.newsCategories, publishedArticles]);
 
-  const featuredArticle = publishedArticles[0] || null;
+  // Always pin the company overview introduction article in the Hero slot;
+  // any newly added CMS articles populate the grid below.
+  const featuredArticle = useMemo(() => {
+    const matchHero = (a: { id: string; slug: string; title: string }) =>
+      a.id === HERO_ARTICLE_ID ||
+      a.slug === HERO_ARTICLE_SLUG ||
+      a.title.trim().toLowerCase() === 'one company, four integrated management solutions';
+
+    const fromPublished = publishedArticles.find(matchHero);
+    if (fromPublished) return fromPublished;
+
+    const fromAllCms = cms.news.find(matchHero);
+    if (fromAllCms) return fromAllCms;
+
+    const fallback = DEFAULT_JOURNAL_ARTICLES[0];
+    return fallback
+      ? {
+          ...fallback,
+          displayOrder: 0,
+          isPublished: true,
+        }
+      : publishedArticles[0] || null;
+  }, [cms.news, publishedArticles]);
 
   const filteredGridArticles = useMemo(() => {
+    const isHero = (a: { id: string; slug: string }) =>
+      Boolean(featuredArticle && (a.id === featuredArticle.id || a.slug === featuredArticle.slug));
+
+    const withoutHero = publishedArticles.filter((a) => !isHero(a));
+
     if (selectedCategory === ALL_NEWS_LABEL) {
-      return publishedArticles.slice(1);
+      return withoutHero;
     }
+
     const target = selectedCategory.toLowerCase();
+    const otherMatches = withoutHero.filter((a) => a.category.trim().toLowerCase() === target);
+    if (otherMatches.length > 0) {
+      return otherMatches;
+    }
     return publishedArticles.filter((a) => a.category.trim().toLowerCase() === target);
-  }, [publishedArticles, selectedCategory]);
+  }, [publishedArticles, selectedCategory, featuredArticle]);
 
   const visibleGridArticles = useMemo(
     () => filteredGridArticles.slice(0, visibleGridCount),
@@ -153,12 +188,12 @@ export const NewsPage: React.FC = () => {
                   </div>
 
                   {featuredArticle.subtitle && (
-                    <p className="pt-2 text-[13.5px] sm:text-[14px] font-semibold text-[#161616] leading-snug text-left sm:text-justify">
+                    <p className="pt-2 text-[13.5px] sm:text-[14px] font-semibold text-[#161616] leading-snug text-justify">
                       {featuredArticle.subtitle}
                     </p>
                   )}
 
-                  <div className="space-y-2.5 text-[12.5px] sm:text-[13.5px] text-[#35353a] leading-[1.68] text-left sm:text-justify">
+                  <div className="space-y-2.5 text-[12.5px] sm:text-[13.5px] text-[#35353a] leading-[1.68] text-justify">
                     {featuredArticle.content
                       .filter(
                         (para) =>
@@ -181,22 +216,12 @@ export const NewsPage: React.FC = () => {
         aria-label="News categories"
         className="bg-white text-[#161616] pt-2 pb-4 sm:pb-6 px-4 sm:px-[5.5%]"
       >
-        <div className="max-w-[1040px] mx-auto relative">
-          {/* Subtle edge fade indicators on mobile horizontal slider */}
-          <div
-            aria-hidden="true"
-            className="md:hidden pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-white to-transparent z-10"
-          />
-          <div
-            aria-hidden="true"
-            className="md:hidden pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white to-transparent z-10"
-          />
-
+        <div className="max-w-[1040px] mx-auto">
           <div
             ref={categoryBarRef}
             role="tablist"
             aria-label="Filter news by category"
-            className="flex flex-nowrap md:flex-wrap items-center justify-start md:justify-center gap-2 sm:gap-2.5 overflow-x-auto md:overflow-visible no-scrollbar scroll-smooth snap-x snap-mandatory py-1.5 px-1"
+            className="flex flex-nowrap md:flex-wrap items-center justify-start md:justify-center gap-2 sm:gap-2.5 overflow-x-auto md:overflow-visible no-scrollbar scroll-smooth snap-x snap-mandatory py-1.5"
           >
             {categoryOptions.map((category) => {
               const isActive =
@@ -208,9 +233,9 @@ export const NewsPage: React.FC = () => {
                   role="tab"
                   aria-selected={isActive}
                   onClick={(e) => handleSelectCategory(category, e.currentTarget)}
-                  className={`shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-full font-display text-[12px] sm:text-[12.5px] font-semibold transition-all duration-200 border cursor-pointer ${
+                  className={`shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-full font-display text-[12px] sm:text-[12.5px] font-semibold transition-colors duration-200 border cursor-pointer ${
                     isActive
-                      ? 'bg-[#e51b32] text-white border-[#e51b32] shadow-[0_8px_20px_-6px_rgba(229,27,50,0.55)]'
+                      ? 'bg-[#e51b32] text-white border-[#e51b32]'
                       : 'bg-white text-[#222226] border-neutral-200 hover:border-[#e51b32]/50 hover:text-[#e51b32]'
                   }`}
                 >
@@ -291,12 +316,12 @@ export const NewsPage: React.FC = () => {
                       </div>
 
                       {article.subtitle && (
-                        <p className="mt-3.5 text-[12.5px] sm:text-[13px] font-semibold text-[#161616] leading-snug text-left sm:text-justify">
+                        <p className="mt-3.5 text-[12.5px] sm:text-[13px] font-semibold text-[#161616] leading-snug text-justify">
                           {article.subtitle}
                         </p>
                       )}
 
-                      <p className="mt-2 text-[12px] sm:text-[12.5px] text-[#3a3a40] leading-[1.65] text-left sm:text-justify">
+                      <p className="mt-2 text-[12px] sm:text-[12.5px] text-[#3a3a40] leading-[1.65] text-justify">
                         {article.shortIntro}
                       </p>
                     </div>

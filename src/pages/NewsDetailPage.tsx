@@ -55,7 +55,7 @@ const MoreNewsCard: React.FC<{ item: CmsNewsArticle }> = ({ item }) => (
           </span>
         </div>
 
-        <p className="mt-2 text-[12px] text-[#3a3a40] leading-relaxed line-clamp-3 text-left sm:text-justify">
+        <p className="mt-2 text-[12px] text-[#3a3a40] leading-relaxed line-clamp-3 text-justify">
           {item.shortIntro}
         </p>
       </div>
@@ -72,45 +72,64 @@ const MoreNewsCard: React.FC<{ item: CmsNewsArticle }> = ({ item }) => (
 
 const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles }) => {
   const prefersReduced = useReducedMotion();
-  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const groupRef = useRef<HTMLDivElement | null>(null);
+
+  const loopWidthRef = useRef(0);
+  const offsetRef = useRef(0);
   const isHoveredRef = useRef(false);
   const isVisibleRef = useRef(true);
   const pausedUntilRef = useRef(0);
-  const dragStateRef = useRef<{
+  const nudgeAnimRef = useRef<{
     active: boolean;
+    startTime: number;
+    duration: number;
+    startOffset: number;
+    delta: number;
+  } | null>(null);
+  const dragRef = useRef<{
+    active: boolean;
+    lockedAxis: 'none' | 'x' | 'y';
     moved: boolean;
     startX: number;
-    startScrollLeft: number;
-  }>({ active: false, moved: false, startX: 0, startScrollLeft: 0 });
+    startY: number;
+    startOffset: number;
+  }>({
+    active: false,
+    lockedAxis: 'none',
+    moved: false,
+    startX: 0,
+    startY: 0,
+    startOffset: 0,
+  });
+
+  const wrapOffset = (val: number, loopWidth: number): number => {
+    if (loopWidth <= 0) return 0;
+    return ((val % loopWidth) + loopWidth) % loopWidth;
+  };
 
   useEffect(() => {
-    const el = scrollerRef.current;
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
     const group = groupRef.current;
-    if (!el || !group || prefersReduced || articles.length === 0) return;
+    if (!viewport || !track || !group || prefersReduced || articles.length === 0) return;
 
-    const ensureLoopPosition = () => {
-      const half = group.offsetWidth;
-      if (half <= 0) return;
-      if (el.scrollLeft <= 2) {
-        el.scrollLeft += half;
-      } else if (el.scrollLeft >= half * 2 - 2) {
-        el.scrollLeft -= half;
+    const updateWidth = () => {
+      const w = group.getBoundingClientRect().width;
+      if (w > 0) {
+        loopWidthRef.current = w;
+        offsetRef.current = wrapOffset(offsetRef.current, w);
+        track.style.transform = `translate3d(${-offsetRef.current.toFixed(3)}px, 0, 0)`;
       }
     };
+    updateWidth();
 
-    const syncMiddle = () => {
-      const half = group.offsetWidth;
-      if (half > 0 && el.scrollLeft < 10) {
-        el.scrollLeft = half;
-      }
-    };
-    syncMiddle();
-    const initTimer = window.setTimeout(syncMiddle, 80);
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(group);
 
     let rafId = 0;
     let lastTime = performance.now();
-    let carry = 0;
 
     const tick = (now: number) => {
       if (!isVisibleRef.current) {
@@ -118,22 +137,33 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
         return;
       }
 
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
-      const isPaused =
-        isHoveredRef.current || dragStateRef.current.active || now < pausedUntilRef.current;
-
-      if (!isPaused) {
-        const half = group.offsetWidth;
-        if (half > 0) {
-          carry += dt * 26;
-          if (carry >= 1) {
-            const step = Math.floor(carry);
-            carry -= step;
-            el.scrollLeft += step;
+      const loopWidth = loopWidthRef.current;
+      if (loopWidth > 0) {
+        const nudgeAnim = nudgeAnimRef.current;
+        if (nudgeAnim?.active) {
+          const progress = Math.min(1, (now - nudgeAnim.startTime) / nudgeAnim.duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          offsetRef.current = wrapOffset(
+            nudgeAnim.startOffset + nudgeAnim.delta * eased,
+            loopWidth
+          );
+          if (progress >= 1) {
+            nudgeAnimRef.current = null;
           }
-          ensureLoopPosition();
+          track.style.transform = `translate3d(${-offsetRef.current.toFixed(3)}px, 0, 0)`;
+        } else {
+          const isPaused =
+            isHoveredRef.current ||
+            (dragRef.current.active && dragRef.current.lockedAxis === 'x') ||
+            now < pausedUntilRef.current;
+
+          if (!isPaused) {
+            offsetRef.current = wrapOffset(offsetRef.current + dt * 34, loopWidth);
+            track.style.transform = `translate3d(${-offsetRef.current.toFixed(3)}px, 0, 0)`;
+          }
         }
       }
 
@@ -151,12 +181,12 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
       },
       { threshold: 0.01 }
     );
-    io.observe(el);
+    io.observe(viewport);
 
     rafId = requestAnimationFrame(tick);
 
     return () => {
-      window.clearTimeout(initTimer);
+      ro.disconnect();
       io.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
@@ -164,62 +194,69 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
 
   if (articles.length === 0) return null;
 
-  const handleScrollWrap = () => {
-    const el = scrollerRef.current;
-    const group = groupRef.current;
-    if (!el || !group) return;
-    const half = group.offsetWidth;
-    if (half <= 0) return;
-    if (el.scrollLeft <= 2) {
-      el.scrollLeft += half;
-    } else if (el.scrollLeft >= half * 2 - 2) {
-      el.scrollLeft -= half;
-    }
-  };
-
   const pauseBriefly = (ms = 1800) => {
     pausedUntilRef.current = performance.now() + ms;
   };
 
   const nudge = (dir: 'prev' | 'next') => {
-    const el = scrollerRef.current;
-    if (!el) return;
+    const viewport = viewportRef.current;
+    const step = viewport ? Math.min(340, Math.max(240, viewport.clientWidth * 0.55)) : 290;
     pauseBriefly(2200);
-    const delta = Math.max(220, el.clientWidth * 0.65);
-    el.scrollBy({ left: dir === 'next' ? delta : -delta, behavior: 'smooth' });
+    nudgeAnimRef.current = {
+      active: true,
+      startTime: performance.now(),
+      duration: 420,
+      startOffset: offsetRef.current,
+      delta: dir === 'next' ? step : -step,
+    };
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') {
-      pauseBriefly(2200);
-      return;
-    }
-    const el = scrollerRef.current;
-    if (!el) return;
-    dragStateRef.current = {
+    nudgeAnimRef.current = null;
+    dragRef.current = {
       active: true,
+      lockedAxis: 'none',
       moved: false,
       startX: e.clientX,
-      startScrollLeft: el.scrollLeft,
+      startY: e.clientY,
+      startOffset: offsetRef.current,
     };
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStateRef.current.active) return;
-    const el = scrollerRef.current;
-    if (!el) return;
-    const dx = e.clientX - dragStateRef.current.startX;
-    if (Math.abs(dx) > 6) {
-      dragStateRef.current.moved = true;
+    const drag = dragRef.current;
+    if (!drag.active) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (drag.lockedAxis === 'none') {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      drag.lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      if (drag.lockedAxis === 'y') {
+        drag.active = false;
+        return;
+      }
+      drag.moved = true;
     }
-    el.scrollLeft = dragStateRef.current.startScrollLeft - dx;
-    handleScrollWrap();
+
+    if (drag.lockedAxis === 'x') {
+      const loopWidth = loopWidthRef.current;
+      const track = trackRef.current;
+      if (loopWidth > 0 && track) {
+        offsetRef.current = wrapOffset(drag.startOffset - dx, loopWidth);
+        track.style.transform = `translate3d(${-offsetRef.current.toFixed(3)}px, 0, 0)`;
+      }
+    }
   };
 
   const endDrag = () => {
-    if (dragStateRef.current.active) {
-      dragStateRef.current.active = false;
-      pauseBriefly(1400);
+    const drag = dragRef.current;
+    if (drag.active) {
+      if (drag.lockedAxis === 'x') {
+        pauseBriefly(1600);
+      }
+      drag.active = false;
+      drag.lockedAxis = 'none';
     }
   };
 
@@ -273,8 +310,7 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
           </div>
         ) : (
           <div
-            ref={scrollerRef}
-            onScroll={handleScrollWrap}
+            ref={viewportRef}
             onMouseEnter={() => {
               isHoveredRef.current = true;
             }}
@@ -282,24 +318,22 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
               isHoveredRef.current = false;
               endDrag();
             }}
-            onTouchStart={() => pauseBriefly(2400)}
-            onTouchMove={() => pauseBriefly(2400)}
-            onTouchEnd={() => pauseBriefly(1500)}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onClickCapture={(e) => {
-              if (dragStateRef.current.moved) {
+              if (dragRef.current.moved) {
                 e.preventDefault();
-                dragStateRef.current.moved = false;
+                e.stopPropagation();
+                dragRef.current.moved = false;
               }
             }}
-            style={{ touchAction: 'pan-x pan-y' }}
-            className="relative w-full overflow-x-auto no-scrollbar py-2 cursor-grab active:cursor-grabbing"
+            style={{ touchAction: 'pan-y' }}
+            className="relative w-full overflow-hidden py-2 cursor-grab active:cursor-grabbing"
             aria-label="More News auto-scrolling showcase"
           >
-            <div className="flex w-max items-stretch">
+            <div ref={trackRef} className="flex w-max items-stretch will-change-transform">
               <div ref={groupRef} className="flex items-stretch shrink-0 gap-3.5 sm:gap-5 pr-3.5 sm:pr-5">
                 {articles.map((item) => (
                   <MoreNewsCard key={`mn-a-${item.id}`} item={item} />
@@ -311,14 +345,6 @@ const MoreNewsAutoSlider: React.FC<{ articles: CmsNewsArticle[] }> = ({ articles
               >
                 {articles.map((item) => (
                   <MoreNewsCard key={`mn-b-${item.id}`} item={item} />
-                ))}
-              </div>
-              <div
-                className="flex items-stretch shrink-0 gap-3.5 sm:gap-5 pr-3.5 sm:pr-5"
-                aria-hidden="true"
-              >
-                {articles.map((item) => (
-                  <MoreNewsCard key={`mn-c-${item.id}`} item={item} />
                 ))}
               </div>
             </div>
@@ -515,8 +541,8 @@ export const NewsDetailPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Full-Width Article Content (Left-aligned on mobile for readability, justified on sm+) */}
-            <div className="mt-6 sm:mt-8 space-y-4 text-[13.5px] sm:text-[15px] leading-[1.74] text-[#1f1f24] text-left sm:text-justify">
+            {/* Full-Width Article Content */}
+            <div className="mt-6 sm:mt-8 space-y-4 text-[13.5px] sm:text-[15px] leading-[1.74] text-[#1f1f24] text-justify">
               {bodyParagraphs.map((paragraph, idx) => (
                 <p
                   key={idx}
@@ -527,11 +553,11 @@ export const NewsDetailPage: React.FC = () => {
               ))}
 
               {article.keyHighlights && article.keyHighlights.length > 0 && (
-                <div className="pt-2 space-y-2 text-left">
-                  <p className="font-semibold text-[#161616]">
+                <div className="pt-2 space-y-2 text-justify">
+                  <p className="font-semibold text-[#161616] text-left">
                     {article.highlightsHeading || 'Key Highlights:'}
                   </p>
-                  <ul className="list-disc pl-5 sm:pl-6 space-y-1.5 text-[#1f1f24] text-left sm:text-justify">
+                  <ul className="list-disc pl-5 sm:pl-6 space-y-1.5 text-[#1f1f24] text-justify">
                     {article.keyHighlights.map((highlight) => (
                       <li key={highlight}>{highlight}</li>
                     ))}
