@@ -9,13 +9,7 @@ import {
   VIEWPORT_REVEAL,
 } from '../components/MotionPrimitives';
 import { useCms } from '../context/CmsContext';
-
-const ABOUT_STATS = [
-  { id: 'brands', value: '5', label: 'SPECIALISED BRANDS' },
-  { id: 'clients', value: '50+', label: 'HAPPY CLIENTS' },
-  { id: 'years', value: '3+', label: 'YEARS EXPERIENCE' },
-  { id: 'projects', value: '40+', label: 'PROJECTS DELIVERED' },
-];
+import { computeEffectiveStats } from '../utils/cmsHelpers';
 
 const InnovationAnimatedIcon: React.FC<{ reduced: boolean }> = ({ reduced }) => (
   <svg viewBox="0 0 64 64" className="w-11 h-11 sm:w-12 sm:h-12 overflow-visible" fill="none" aria-hidden="true">
@@ -324,12 +318,31 @@ export const AboutPage: React.FC = () => {
   const { cms } = useCms();
   const prefersReduced = useReducedMotion();
 
+  const stats = computeEffectiveStats(cms.settings.whyChooseUs.stats, cms.brands.length);
+  const gridColsClass =
+    stats.length === 3
+      ? 'grid-cols-1 sm:grid-cols-3'
+      : stats.length === 2
+      ? 'grid-cols-2'
+      : 'grid-cols-2 sm:grid-cols-4';
+
+  const aboutShareDescription =
+    'Bringing Your Vision to Life with Expertise and Dedication. 360 Management (Pvt) Ltd was established with a vision to simplify business management by bringing essential business solutions together under one corporate identity.';
+  const aboutHeroImage =
+    '/assets/360-management/future-visions-business-technology-concept.jpg_c7a93b23.jpeg';
+
   return (
     <>
       <PageMeta
         title={`About Us | ${cms.settings.company.name}`}
-        description={`Discover ${cms.settings.company.legalName}, our integrated corporate model, vision, mission, and core values in Kelaniya, Sri Lanka.`}
+        description={aboutShareDescription}
         canonicalPath="/about"
+        ogImage={aboutHeroImage}
+        seo={{
+          metaDescription: aboutShareDescription,
+          ogDescription: aboutShareDescription,
+          ogImageUrl: aboutHeroImage,
+        }}
       />
 
       {/* CLEAN WHITE EDITORIAL PROFILE MATCHING 360 - ABOUT US - UI DESIGN - V1 */}
@@ -371,19 +384,20 @@ export const AboutPage: React.FC = () => {
             />
           </motion.div>
 
-          {/* Red Stats Bar */}
+          {/* Red Stats Bar (Synced Dynamically with Home Red Stats Bar) */}
           <motion.div
+            data-testid="about-red-stats-bar"
             initial={prefersReduced ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={VIEWPORT_REVEAL}
             transition={{ duration: 0.65, ease: EASE_CINEMATIC }}
-            className="max-w-[780px] mx-auto mt-7 sm:mt-8 bg-[#e51b32] text-white rounded-[10px] py-4 sm:py-5 px-3 sm:px-4 grid grid-cols-2 sm:grid-cols-4 gap-y-4 text-center shadow-[0_14px_34px_-8px_rgba(229,27,50,0.45)]"
+            className={`max-w-[780px] mx-auto mt-7 sm:mt-8 bg-[#e51b32] text-white rounded-[10px] py-4 sm:py-5 px-3 sm:px-4 grid ${gridColsClass} gap-y-4 text-center shadow-[0_14px_34px_-8px_rgba(229,27,50,0.45)]`}
           >
-            {ABOUT_STATS.map((stat, idx) => (
+            {stats.map((stat, idx) => (
               <div
                 key={stat.id}
                 className={`flex flex-col items-center justify-center gap-1 px-3 ${
-                  idx < ABOUT_STATS.length - 1 ? 'sm:border-r sm:border-white/55' : ''
+                  idx < stats.length - 1 ? 'sm:border-r sm:border-white/55' : ''
                 } ${idx % 2 === 0 ? 'border-r border-white/35 sm:border-r' : ''}`}
               >
                 <b className="font-display text-[26px] sm:text-[32px] font-extrabold leading-none tabular-nums">

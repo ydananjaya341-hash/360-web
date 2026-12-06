@@ -85,23 +85,10 @@ function mergePublicCmsWithDefaults(partial: Partial<CmsPublicData>): CmsPublicD
       Array.isArray(partial.news) && partial.news.length > 0
         ? [...partial.news]
             .filter((n) => n.isPublished !== false)
-            .map((item) => {
-              if (Array.isArray(item.gallery) && item.gallery.length > 1) return item;
-              const fallback = fresh.news.find((d) => d.id === item.id || d.slug === item.slug);
-              if (!fallback) return item;
-              return {
-                ...item,
-                gallery:
-                  Array.isArray(item.gallery) && item.gallery.length > 0
-                    ? [
-                        ...item.gallery,
-                        ...fallback.gallery.filter(
-                          (fg) => !item.gallery.some((ig) => ig.src === fg.src)
-                        ),
-                      ]
-                    : fallback.gallery,
-              };
-            })
+            .map((item) => ({
+              ...item,
+              gallery: Array.isArray(item.gallery) ? item.gallery : [],
+            }))
             .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
         : fresh.news,
     clients:

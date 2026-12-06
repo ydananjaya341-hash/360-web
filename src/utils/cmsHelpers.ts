@@ -177,6 +177,22 @@ export function resolveSeoMeta(
     return fallback;
   };
 
+  const isLogoPlaceholder = (url?: string) =>
+    Boolean(
+      url &&
+        (url.includes('360_Logo_-_Black_Text__PNG__a57518a5') ||
+          url.includes('360_-_Black_0864b7c2') ||
+          url.includes('360_-_White_8ff03c21'))
+    );
+
+  const pickImage = (primary?: string, secondary?: string, fallback = ''): string => {
+    const a = (primary || '').trim();
+    if (a && !(isLogoPlaceholder(a) && fallback)) return a;
+    const b = (secondary || '').trim();
+    if (b && !(isLogoPlaceholder(b) && fallback)) return b;
+    return fallback;
+  };
+
   const title = pick(itemSeo?.metaTitle, routeOverride?.metaTitle, defaults.title);
   const description = pick(
     itemSeo?.metaDescription,
@@ -185,7 +201,7 @@ export function resolveSeoMeta(
   );
   const ogTitle = pick(itemSeo?.ogTitle, routeOverride?.ogTitle, title);
   const ogDescription = pick(itemSeo?.ogDescription, routeOverride?.ogDescription, description);
-  const ogImage = pick(itemSeo?.ogImageUrl, routeOverride?.ogImageUrl, defaults.ogImage || '');
+  const ogImage = pickImage(itemSeo?.ogImageUrl, routeOverride?.ogImageUrl, defaults.ogImage || '');
   const keywords = pick(itemSeo?.keywords, routeOverride?.keywords, '');
   const canonicalPath = normalizeRoutePath(
     pick(itemSeo?.canonicalPath, routeOverride?.canonicalPath, defaults.canonicalPath || routePath)

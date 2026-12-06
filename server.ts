@@ -40,15 +40,6 @@ function resolvePageHtmlPath(baseDir: string, reqPath: string): string {
   if (cleanPath === '/news' || cleanPath.startsWith('/news/')) {
     return path.resolve(baseDir, 'news', 'index.html');
   }
-  if (cleanPath === '/portfolio') {
-    return path.resolve(baseDir, 'portfolio', 'index.html');
-  }
-  if (cleanPath === '/clients') {
-    return path.resolve(baseDir, 'clients', 'index.html');
-  }
-  if (cleanPath === '/contact') {
-    return path.resolve(baseDir, 'contact', 'index.html');
-  }
 
   return path.resolve(baseDir, 'index.html');
 }
@@ -83,14 +74,62 @@ function injectDynamicSeoIntoHtml(baseHtml: string, reqPath: string): string {
     ''
   );
 
+  const homeIntro =
+    cms.settings.homeHero.introParagraph ||
+    'We provide end-to-end management solutions that empower your people, streamline your operations and drive sustainable growth.';
+  const homeHeroImage =
+    cms.settings.homeHero.heroImageUrl || '/assets/logo/Crimson_Gallery_of_Light__1__5e7c4d74.png';
+
   let defaultTitle = `${cms.settings.company.name} | ${cms.settings.company.tagline}`;
-  let defaultDesc =
-    '360 Management (Pvt) Ltd. provides integrated business management solutions across technology, marketing, finance, administration, and human resources.';
-  let defaultOgImage = '/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5.png';
+  let defaultDesc = homeIntro;
+  let defaultOgImage = homeHeroImage;
   let itemSeo = undefined;
   let ogType: 'website' | 'article' = 'website';
 
-  if (normalizedPath.startsWith('/brands/')) {
+  if (normalizedPath === '/') {
+    itemSeo = {
+      metaDescription: homeIntro,
+      ogDescription: homeIntro,
+      ogImageUrl: homeHeroImage,
+    };
+  } else if (normalizedPath === '/news') {
+    const heroArticle =
+      cms.news.find(
+        (n) =>
+          n.id === 'news-one-company-four-solutions' ||
+          n.slug === 'one-company-four-integrated-management-solutions'
+      ) || cms.news[0];
+    defaultTitle = `News & Insights | ${cms.settings.company.name}`;
+    defaultDesc = heroArticle?.shortIntro || cms.settings.pageHeroes.news.subtitle || homeIntro;
+    defaultOgImage = heroArticle?.coverImage.src || '/assets/360-management/360.jpg_1aa42490.jpeg';
+    itemSeo = {
+      metaDescription: defaultDesc,
+      ogDescription: defaultDesc,
+      ogImageUrl: defaultOgImage,
+    };
+  } else if (normalizedPath === '/brands') {
+    defaultTitle = `Our Ecosystem of Brands | ${cms.settings.company.name}`;
+    defaultDesc =
+      'Bringing Every Business Function Together. A diverse portfolio of solutions delivered through our integrated management expertise across Rewave Studio, NEXCEN, BizFin Corporate, and Hire Now Lanka.';
+    defaultOgImage =
+      cms.settings.pageHeroes.brands.bannerImageUrl || '/assets/images/journal-corporate-overview.jpg';
+    itemSeo = {
+      metaDescription: defaultDesc,
+      ogDescription: defaultDesc,
+      ogImageUrl: defaultOgImage,
+    };
+  } else if (normalizedPath === '/about') {
+    defaultTitle = `About Us | ${cms.settings.company.name}`;
+    defaultDesc =
+      'Bringing Your Vision to Life with Expertise and Dedication. 360 Management (Pvt) Ltd was established with a vision to simplify business management by bringing essential business solutions together under one corporate identity.';
+    defaultOgImage =
+      '/assets/360-management/future-visions-business-technology-concept.jpg_c7a93b23.jpeg';
+    itemSeo = {
+      metaDescription: defaultDesc,
+      ogDescription: defaultDesc,
+      ogImageUrl: defaultOgImage,
+    };
+  } else if (normalizedPath.startsWith('/brands/')) {
     const slug = normalizedPath.slice('/brands/'.length);
     const brand = cms.brands.find((b) => b.slug === slug);
     if (brand) {
@@ -128,9 +167,7 @@ function injectDynamicSeoIntoHtml(baseHtml: string, reqPath: string): string {
     ? resolved.ogImage.startsWith('http')
       ? resolved.ogImage
       : `${siteOrigin}${resolved.ogImage}`
-    : `${siteOrigin}/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5.png`;
-
-  const faviconHref = '/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5_e4752958.png';
+    : `${siteOrigin}/assets/logo/Crimson_Gallery_of_Light__1__5e7c4d74.png`;
 
   let html = baseHtml
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(resolved.title)}</title>`)
@@ -171,8 +208,8 @@ function injectDynamicSeoIntoHtml(baseHtml: string, reqPath: string): string {
       `<meta name="twitter:description" content="${escapeHtmlAttr(resolved.ogDescription)}" />`
     )
     .replace(
-      /<link\s+rel="icon"[\s\S]*?\/>/i,
-      `<link rel="icon" type="image/png" href="${escapeHtmlAttr(faviconHref)}" />`
+      /<meta\s+name="twitter:image"[\s\S]*?\/>/i,
+      `<meta name="twitter:image" content="${escapeHtmlAttr(fullOgImage)}" />`
     );
 
   const extraHeadTags: string[] = [];

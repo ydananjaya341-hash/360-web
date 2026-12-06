@@ -158,18 +158,14 @@ export function normalizeArticle(
     content:
       Array.isArray(raw.content) && raw.content.length > 0 ? raw.content : [raw.shortIntro || ''],
     keyHighlights: Array.isArray(raw.keyHighlights) ? raw.keyHighlights : undefined,
-    gallery:
-      Array.isArray(raw.gallery) && raw.gallery.length > 0
-        ? raw.gallery.map((g) => ({
+    gallery: Array.isArray(raw.gallery)
+      ? raw.gallery
+          .map((g) => ({
             ...g,
             src: resolveMediaUrl(g.src, { bucket: SUPABASE_BUCKETS.news }),
           }))
-        : [
-            {
-              src: coverSrc,
-              alt: raw.coverImage?.alt || raw.title,
-            },
-          ],
+          .filter((g) => Boolean(g.src))
+      : [],
     relatedSlugs: Array.isArray(raw.relatedSlugs) ? raw.relatedSlugs : undefined,
   };
 }

@@ -83,26 +83,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
       'Covering four essential business functions, Marketing, Administration, Finance, and Human Resource Management – 360 Management provides integrated solutions to support businesses at every stage of their growth.',
       'Through its specialized brands, the company aims to simplify business operations, strengthen organizational capabilities, and transform business potential into measurable performance.',
     ],
-    gallery: [
-      {
-        src: '/assets/360-management/360.jpg_1aa42490.jpeg',
-        alt: '360 Management corporate presentation plaque',
-        caption: '360 Management — Solutions Beyond Boundaries',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/journal-corporate-overview.jpg',
-        alt: '360 Management modern corporate headquarters atrium',
-        caption: 'Integrated group architecture uniting four specialized business brands',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/banner-360-leadership.jpg',
-        alt: '360 Management leadership and cross-functional strategy session',
-        caption: 'Unified management alignment across marketing, technology, finance, and HR',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'rewave-studio-goldsmiths-bcas-campus-partnership',
       'nexcen-expands-digital-solutions-three-industries',
@@ -134,26 +115,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
       "This project highlights Rewave Studio's expertise in corporate event coverage and its commitment to capturing important business milestones through creative visual storytelling.",
       'Suggested image caption: Capturing the moments of a new partnership between Goldsmiths and BCAS Campus.',
     ],
-    gallery: [
-      {
-        src: '/assets/360-management/REWAVE_-_1.jpg_2f32e0ec.jpeg',
-        alt: 'Goldsmiths University of London and BCAS Campus panel discussion and signing ceremony',
-        caption: 'Capturing the moments of a new partnership between Goldsmiths and BCAS Campus.',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/rewave-events-experience.jpg',
-        alt: 'Rewave Studio live event photography and broadcast stage production',
-        caption: 'Live event coverage, stage lighting, and multi-camera documentation',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/rewave-studio-creative.jpg',
-        alt: 'Rewave Studio post-production suite editing event photography and video highlights',
-        caption: 'Post-production media editing and institutional highlight reel delivery',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'rewave-studio-collaborates-with-foxita-2025-brand-launch',
       'one-company-four-integrated-management-solutions',
@@ -190,26 +152,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
     ],
     closingNote:
       "These projects demonstrate Nexcen's ability to understand different industry requirements and develop technology-driven solutions that improve operational efficiency, digital visibility, and business performance.",
-    gallery: [
-      {
-        src: '/assets/360-management/NEXCEN_959f4c02.png',
-        alt: 'NEXCEN digital expansion across Sri Lankan industries',
-        caption: 'Delivering ERP Systems and Website Solutions for Diverse Business Sectors.',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/nexcen-digital-solutions.jpg',
-        alt: 'NEXCEN software engineering and enterprise systems consulting team',
-        caption: 'Custom ERP engineering and workflow automation tailored to Sri Lankan industries',
-        focalPointClass: 'object-[center_35%]',
-      },
-      {
-        src: '/assets/images/journal-tech-transformation.jpg',
-        alt: 'Enterprise cloud architecture and real-time analytics dashboards on studio workstation',
-        caption: 'Scalable web platforms and centralized enterprise reporting dashboards',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'bizfin-corporate-expands-services-beyond-accounting',
       'one-company-four-integrated-management-solutions',
@@ -249,26 +192,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
     ],
     closingNote:
       "This expansion reflects BizFin Corporate's commitment to becoming a comprehensive business support partner, helping entrepreneurs, startups, and established organizations manage essential corporate requirements under one roof.",
-    gallery: [
-      {
-        src: '/assets/360-management/BizFin_00b5df6c.png',
-        alt: 'BizFin Corporate expanded corporate support portfolio',
-        caption: 'Comprehensive business establishment, compliance, and financial management.',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/bizfin-corporate-finance.jpg',
-        alt: 'BizFin Corporate accounting, financial advisory, and statutory audit desk',
-        caption: 'Management accounting, tax structuring, and EPF/ETF governance support',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/banner-services-consulting.jpg',
-        alt: 'Corporate registration and strategic business compliance advisory meeting',
-        caption: 'Dedicated guidance for company registrations, trademarks, and corporate compliance',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'nexcen-expands-digital-solutions-three-industries',
       'one-company-four-integrated-management-solutions',
@@ -300,26 +224,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
       "Through creative direction, professional video production, and dynamic storytelling, Rewave Studio helped bring Foxita's brand vision to life, creating an exciting introduction to the market.",
       "This collaboration reflects Rewave Studio's commitment to helping businesses build strong brand identities through impactful creative marketing solutions.",
     ],
-    gallery: [
-      {
-        src: '/assets/360-management/REWAVE_-_2_8d88ca18.png',
-        alt: 'Foxita brand launch lookbook and promotional visual campaign',
-        caption: 'Foxita 2025 brand launch creative production by Rewave Studio',
-        focalPointClass: 'object-[center_20%]',
-      },
-      {
-        src: '/assets/images/arvid-fashion-lifestyle.jpg',
-        alt: 'Commercial fashion editorial photography and apparel lifestyle direction',
-        caption: 'Fashion campaign visual direction and apparel editorial photography',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/journal-brand-production.jpg',
-        alt: 'Rewave Studio brand identity color calibration and reel post-production suite',
-        caption: 'Promotional reel production and brand identity moodboard curation',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'rewave-studio-goldsmiths-bcas-campus-partnership',
       'one-company-four-integrated-management-solutions',
@@ -357,20 +262,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
       'Direct specialist delivery teams without fragmented vendor handoffs',
       'Headquartered in Kelaniya, Colombo, Sri Lanka',
     ],
-    gallery: [
-      {
-        src: '/assets/images/journal-corporate-overview.jpg',
-        alt: 'Architectural corporate atrium with dark stone and crimson accent lighting',
-        caption: 'Unified corporate group architecture and executive environment',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/banner-360-leadership.jpg',
-        alt: '360 Management multi-disciplinary leadership alignment meeting',
-        caption: 'Coordinated executive oversight across all four operating divisions',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'aligning-technology-and-financial-governance',
       'discover-plan-execute-grow',
@@ -404,20 +296,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
       'Monthly management accounts, ledger governance, and cashflow structuring via BizFin Corporate',
       'Centralized operational visibility across teams and finance functions',
     ],
-    gallery: [
-      {
-        src: '/assets/images/journal-tech-transformation.jpg',
-        alt: 'Ultrawide studio display showing enterprise system architecture',
-        caption: 'NEXCEN digital infrastructure & systems architecture workspace',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/bizfin-corporate-finance.jpg',
-        alt: 'Corporate financial governance and analytical reporting workspace',
-        caption: 'Integrated financial control and reporting led by BizFin Corporate',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'integrated-brand-ecosystem',
       'discover-plan-execute-grow',
@@ -451,20 +330,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
       'Plan: Map cross-brand roadmaps, resources, and governance milestones',
       'Execute & Grow: Deliver systems, campaigns, and workforce solutions with ongoing optimization',
     ],
-    gallery: [
-      {
-        src: '/assets/images/nexcen-digital-solutions.jpg',
-        alt: 'Cross-functional strategy team reviewing workflow dashboards',
-        caption: 'Structured discovery and execution workspace',
-        focalPointClass: 'object-[center_35%]',
-      },
-      {
-        src: '/assets/images/banner-services-consulting.jpg',
-        alt: '360 Management operational planning and client growth consultation',
-        caption: 'Cross-brand execution roadmap and milestone review session',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'integrated-brand-ecosystem',
       'aligning-technology-and-financial-governance',
@@ -498,20 +364,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
       'Commercial film direction, color grading, and motion storytelling',
       'Strategic digital marketing and corporate communications',
     ],
-    gallery: [
-      {
-        src: '/assets/images/journal-brand-production.jpg',
-        alt: 'Minimalist branding studio desk with calibrated monitor and studio optics',
-        caption: 'Brand identity curation & visual direction suite',
-        focalPointClass: 'object-center',
-      },
-      {
-        src: '/assets/images/rewave-studio-creative.jpg',
-        alt: 'Commercial video post-production and color grading suite at Rewave Studio',
-        caption: 'Commercial video post-production and color grading studio',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'talent-acquisition-and-workforce-governance',
       'integrated-brand-ecosystem',
@@ -545,20 +398,7 @@ export const DEFAULT_JOURNAL_ARTICLES: JournalArticle[] = [
       'Employee handbooks, role definitions, and onboarding workflows',
       'Responsive manpower coordination aligned to expansion phases',
     ],
-    gallery: [
-      {
-        src: '/assets/images/hire-now-lanka-hr.jpg',
-        alt: 'Leadership team conducting candidate assessment in architectural glass room',
-        caption: 'Executive talent acquisition and structured assessment',
-        focalPointClass: 'object-[center_30%]',
-      },
-      {
-        src: '/assets/images/banner-services-consulting.jpg',
-        alt: 'HR advisory and workforce governance alignment session',
-        caption: 'Compliant HR onboarding frameworks and manpower coordination',
-        focalPointClass: 'object-center',
-      },
-    ],
+    gallery: [],
     relatedSlugs: [
       'brand-storytelling-and-commercial-media',
       'integrated-brand-ecosystem',

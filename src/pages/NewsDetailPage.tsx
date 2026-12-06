@@ -407,6 +407,12 @@ export const NewsDetailPage: React.FC = () => {
     return paras;
   }, [article]);
 
+  const galleryItems = useMemo(
+    () =>
+      (article?.gallery || []).filter((media) => Boolean(sanitizeSafeUrl(media?.src))),
+    [article]
+  );
+
   if (!article && isLoaded) {
     return <Navigate to="/news" replace />;
   }
@@ -569,7 +575,7 @@ export const NewsDetailPage: React.FC = () => {
             </div>
 
             {/* Related News Photo Gallery */}
-            {article.gallery.length > 0 && (
+            {galleryItems.length > 0 && (
               <motion.div
                 initial={prefersReduced ? false : { opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -581,7 +587,7 @@ export const NewsDetailPage: React.FC = () => {
                   Event &amp; Project Gallery
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                  {article.gallery.map((media, idx) => (
+                  {galleryItems.map((media, idx) => (
                     <button
                       key={`${media.src}-${idx}`}
                       type="button"

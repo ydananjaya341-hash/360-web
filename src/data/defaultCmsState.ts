@@ -78,7 +78,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   branding: {
     logoLightUrl: '/assets/logo/360_-_White_8ff03c21.png',
     logoDarkUrl: '/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5.png',
-    faviconUrl: '/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5_e4752958.png',
+    faviconUrl: '/favicon-96x96.png',
   },
   homeHero: {
     headlineLine1: 'Solutions Beyond',
@@ -362,11 +362,11 @@ export const DEFAULT_PAGE_SEO: PageSeoRecord[] = [
     pageLabel: 'Home Page',
     metaTitle: '360 Management | Solutions Beyond Boundaries',
     metaDescription:
-      '360 Management (Pvt) Ltd. provides integrated business management solutions across technology, marketing, finance, administration, and human resources.',
+      'We provide end-to-end management solutions that empower your people, streamline your operations and drive sustainable growth.',
     ogTitle: '360 Management | Solutions Beyond Boundaries',
     ogDescription:
-      'Integrated business management group uniting Rewave Studio, NEXCEN, BizFin Corporate, and Hire Now Lanka.',
-    ogImageUrl: '/assets/logo/360_Logo_-_Black_Text__PNG__a57518a5.png',
+      'We provide end-to-end management solutions that empower your people, streamline your operations and drive sustainable growth.',
+    ogImageUrl: '/assets/logo/Crimson_Gallery_of_Light__1__5e7c4d74.png',
     keywords: '360 Management, Sri Lanka business management, Rewave Studio, NEXCEN, BizFin Corporate, Hire Now Lanka',
     canonicalPath: '/',
     robots: 'index, follow',
@@ -377,11 +377,11 @@ export const DEFAULT_PAGE_SEO: PageSeoRecord[] = [
     pageLabel: 'News & Journal Page',
     metaTitle: 'News & Insights | 360 Management',
     metaDescription:
-      'Official 360 Management Corporate News & Briefings across marketing, technology, finance, and human resources.',
+      '360 Management (Pvt) Ltd is a registered management solutions company bringing together four specialized brands under one corporate identity: Rewave Studio, Nexcen, BizFin Corporate, and Hire Now Lanka.',
     ogTitle: 'News & Insights | 360 Management',
     ogDescription:
-      'Editorial briefings on operational governance, multi-brand execution, and digital modernization.',
-    ogImageUrl: '/assets/images/banner-news-editorial.jpg',
+      '360 Management (Pvt) Ltd is a registered management solutions company bringing together four specialized brands under one corporate identity: Rewave Studio, Nexcen, BizFin Corporate, and Hire Now Lanka.',
+    ogImageUrl: '/assets/360-management/360.jpg_1aa42490.jpeg',
     keywords: '360 Management news, corporate briefings, Sri Lanka enterprise insights',
     canonicalPath: '/news',
     robots: 'index, follow',
@@ -392,10 +392,10 @@ export const DEFAULT_PAGE_SEO: PageSeoRecord[] = [
     pageLabel: 'Brands Directory Page',
     metaTitle: 'Our Ecosystem of Brands | 360 Management',
     metaDescription:
-      'Explore the specialized brands within 360 Management: Rewave Studio, NEXCEN, BizFin Corporate, and Hire Now Lanka.',
+      'Bringing Every Business Function Together. A diverse portfolio of solutions delivered through our integrated management expertise across Rewave Studio, NEXCEN, BizFin Corporate, and Hire Now Lanka.',
     ogTitle: 'Our Ecosystem of Brands | 360 Management',
     ogDescription:
-      'Specialized operating brands for marketing, technology, corporate finance, and human resources.',
+      'Bringing Every Business Function Together. A diverse portfolio of solutions delivered through our integrated management expertise across Rewave Studio, NEXCEN, BizFin Corporate, and Hire Now Lanka.',
     ogImageUrl: '/assets/images/journal-corporate-overview.jpg',
     keywords: 'Rewave Studio, NEXCEN, BizFin Corporate, Hire Now Lanka, 360 Management brands',
     canonicalPath: '/brands',
@@ -407,42 +407,13 @@ export const DEFAULT_PAGE_SEO: PageSeoRecord[] = [
     pageLabel: 'About Us Page',
     metaTitle: 'About Us | 360 Management',
     metaDescription:
-      'Discover 360 Management (Pvt) Ltd., our integrated corporate model, vision, governance principles, and brand ecosystem in Kelaniya, Sri Lanka.',
+      'Bringing Your Vision to Life with Expertise and Dedication. 360 Management (Pvt) Ltd was established with a vision to simplify business management by bringing essential business solutions together under one corporate identity.',
     ogTitle: 'About Us | 360 Management',
     ogDescription:
-      'Headquartered in Kelaniya, Sri Lanka, 360 Management unites specialized operating brands under cohesive corporate oversight.',
-    ogImageUrl: '/assets/images/banner-360-leadership.jpg',
+      'Bringing Your Vision to Life with Expertise and Dedication. 360 Management (Pvt) Ltd was established with a vision to simplify business management by bringing essential business solutions together under one corporate identity.',
+    ogImageUrl: '/assets/360-management/future-visions-business-technology-concept.jpg_c7a93b23.jpeg',
     keywords: 'About 360 Management, Kelaniya corporate management group, Sri Lanka',
     canonicalPath: '/about',
-    robots: 'index, follow',
-  },
-  {
-    id: 'seo-contact',
-    routePath: '/contact',
-    pageLabel: 'Contact Page',
-    metaTitle: 'Contact Us | 360 Management',
-    metaDescription:
-      'Contact 360 Management (Pvt) Ltd. in Kelaniya, Sri Lanka or submit a corporate enquiry to contact@360management.lk.',
-    ogTitle: 'Contact Us | 360 Management',
-    ogDescription:
-      'Connect with our corporate management desk in Kelaniya, Sri Lanka.',
-    ogImageUrl: '/assets/images/banner-services-consulting.jpg',
-    keywords: 'Contact 360 Management, Kelaniya Colombo, corporate enquiry',
-    canonicalPath: '/contact',
-    robots: 'index, follow',
-  },
-  {
-    id: 'seo-clients',
-    routePath: '/clients',
-    pageLabel: 'Clients Page',
-    metaTitle: 'Our Clients & Partnerships | 360 Management',
-    metaDescription:
-      'Explore the valued client organizations partnering with 360 Management across marketing, technology, finance, and human resources.',
-    ogTitle: 'Our Clients & Partnerships | 360 Management',
-    ogDescription: 'Trusted enterprise partnerships across Sri Lanka.',
-    ogImageUrl: '/assets/images/banner-360-leadership.jpg',
-    keywords: '360 Management clients, corporate partnerships Sri Lanka',
-    canonicalPath: '/clients',
     robots: 'index, follow',
   },
 ];

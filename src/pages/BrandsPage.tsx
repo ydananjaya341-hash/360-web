@@ -765,12 +765,24 @@ export const BrandsPage: React.FC = () => {
     }
   };
 
+  const brandsShareDesc =
+    'Bringing Every Business Function Together. A diverse portfolio of solutions delivered through our integrated management expertise across Rewave Studio, NEXCEN, BizFin Corporate, and Hire Now Lanka.';
+  const brandsHeroImg =
+    sanitizeSafeUrl(cms.settings.pageHeroes.brands.bannerImageUrl) ||
+    '/assets/images/journal-corporate-overview.jpg';
+
   return (
     <>
       <PageMeta
         title="Our Ecosystem of Brands | 360 Management"
-        description="Explore the specialized brands within 360 Management: Rewave Studio, NEXCEN, BizFin Corporate, and Hire Now Lanka."
+        description={brandsShareDesc}
         canonicalPath="/brands"
+        ogImage={brandsHeroImg}
+        seo={{
+          metaDescription: brandsShareDesc,
+          ogDescription: brandsShareDesc,
+          ogImageUrl: brandsHeroImg,
+        }}
       />
 
       {/* TOP HERO: CRIMSON RADIAL TOP TRANSITIONING TO WHITE WITH INTERACTIVE TABLET */}

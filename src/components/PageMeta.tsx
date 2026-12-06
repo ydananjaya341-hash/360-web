@@ -70,6 +70,7 @@ export const PageMeta: React.FC<PageMetaProps> = ({
       upsertMetaTag('name', 'keywords', resolved.keywords);
     }
 
+    upsertMetaTag('property', 'og:site_name', companyName);
     upsertMetaTag('property', 'og:title', resolved.ogTitle || fullTitle);
     upsertMetaTag('property', 'og:description', resolved.ogDescription || resolved.description);
     upsertMetaTag('property', 'og:type', ogType);
@@ -82,6 +83,7 @@ export const PageMeta: React.FC<PageMetaProps> = ({
         ? resolved.ogImage
         : `${origin}${resolved.ogImage}`;
       upsertMetaTag('property', 'og:image', fullImageUrl);
+      upsertMetaTag('name', 'twitter:image', fullImageUrl);
     }
 
     const scriptId = 'page-level-jsonld';

@@ -38,19 +38,15 @@ export const Navbar: React.FC = () => {
     });
   }, [scrollY]);
 
-  const isHomeRoute = stripSitePrefix(location.pathname) === '/';
-
   const handleGetInTouch = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     setMobileOpen(false);
-    if (isHomeRoute) {
-      const target = document.getElementById('contact');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-        return;
-      }
+    const target = document.getElementById('contact');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+      return;
     }
-    navigateWithTransition('/contact');
+    navigateWithTransition('/#contact');
   };
 
   return (
@@ -104,7 +100,7 @@ export const Navbar: React.FC = () => {
         {/* Zone 3: Red Pill CTA + Mobile Hamburger */}
         <div className="flex items-center gap-2.5 shrink-0">
           <motion.a
-            href={isHomeRoute ? '#contact' : '/contact'}
+            href="#contact"
             onClick={handleGetInTouch}
             whileHover={prefersReduced ? undefined : { scale: 1.025 }}
             whileTap={prefersReduced ? undefined : { scale: 0.975 }}
@@ -164,7 +160,7 @@ export const Navbar: React.FC = () => {
                 );
               })}
               <a
-                href={isHomeRoute ? '#contact' : '/contact'}
+                href="#contact"
                 onClick={handleGetInTouch}
                 className="mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#e51b32] text-white text-xs font-bold hover:bg-[#c81529] transition-colors"
               >

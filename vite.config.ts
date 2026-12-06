@@ -9,6 +9,7 @@ interface SeoRouteMeta {
   baseHtmlKey: 'brands' | 'news';
   title: string;
   description: string;
+  ogImage?: string;
   ogType?: 'website' | 'article';
 }
 
@@ -19,6 +20,7 @@ const STATIC_BRAND_ROUTES: SeoRouteMeta[] = [
     title: 'Rewave Studio — Marketing, Creative & Digital Content | 360 Management',
     description:
       'Rewave Studio delivers brand identity systems, commercial video production, and strategic digital marketing campaigns.',
+    ogImage: '/assets/images/rewave-studio-creative.jpg',
   },
   {
     route: '/brands/nexcen',
@@ -26,6 +28,7 @@ const STATIC_BRAND_ROUTES: SeoRouteMeta[] = [
     title: 'NEXCEN — Technology & Digital Solutions | 360 Management',
     description:
       'NEXCEN delivers custom web engineering, enterprise resource planning, and workflow automation as part of 360 Management.',
+    ogImage: '/assets/images/nexcen-digital-solutions.jpg',
   },
   {
     route: '/brands/bizfin-corporate',
@@ -33,6 +36,7 @@ const STATIC_BRAND_ROUTES: SeoRouteMeta[] = [
     title: 'BizFin Corporate — Finance, Accounting & Corporate Services | 360 Management',
     description:
       'BizFin Corporate delivers structured bookkeeping, management accounting, statutory compliance support, and financial planning.',
+    ogImage: '/assets/images/bizfin-corporate-finance.jpg',
   },
   {
     route: '/brands/hire-now-lanka',
@@ -40,6 +44,7 @@ const STATIC_BRAND_ROUTES: SeoRouteMeta[] = [
     title: 'Hire Now Lanka — HR, Recruitment & Manpower Solutions | 360 Management',
     description:
       'Hire Now Lanka delivers end-to-end talent acquisition, HR policy structuring, and dependable manpower coordination across Sri Lanka.',
+    ogImage: '/assets/images/hire-now-lanka-hr.jpg',
   },
 ];
 
@@ -53,6 +58,12 @@ function injectSeoMeta(baseHtml: string, meta: SeoRouteMeta): string {
   const safeTitle = escapeHtmlAttr(meta.title);
   const safeDesc = escapeHtmlAttr(meta.description);
   const ogType = meta.ogType ?? 'website';
+  const fullOgImage = meta.ogImage
+    ? meta.ogImage.startsWith('http')
+      ? meta.ogImage
+      : `${siteOrigin}${meta.ogImage.startsWith('/') ? '' : '/'}${meta.ogImage}`
+    : `${siteOrigin}/assets/logo/Crimson_Gallery_of_Light__1__5e7c4d74.png`;
+  const safeOgImage = escapeHtmlAttr(fullOgImage);
 
   return baseHtml
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
@@ -81,12 +92,20 @@ function injectSeoMeta(baseHtml: string, meta: SeoRouteMeta): string {
       `<meta property="og:url" content="${canonicalUrl}" />`
     )
     .replace(
+      /<meta\s+property="og:image"[\s\S]*?\/>/i,
+      `<meta property="og:image" content="${safeOgImage}" />`
+    )
+    .replace(
       /<meta\s+name="twitter:title"[\s\S]*?\/>/i,
       `<meta name="twitter:title" content="${safeTitle}" />`
     )
     .replace(
       /<meta\s+name="twitter:description"[\s\S]*?\/>/i,
       `<meta name="twitter:description" content="${safeDesc}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image"[\s\S]*?\/>/i,
+      `<meta name="twitter:image" content="${safeOgImage}" />`
     );
 }
 
@@ -145,7 +164,12 @@ export default defineConfig(() => {
           if (fs.existsSync(journalPath)) {
             try {
               const payload = JSON.parse(fs.readFileSync(journalPath, 'utf-8')) as {
-                articles?: Array<{ slug?: string; title?: string; shortIntro?: string }>;
+                articles?: Array<{
+                  slug?: string;
+                  title?: string;
+                  shortIntro?: string;
+                  coverImage?: { src?: string };
+                }>;
               };
               for (const article of payload.articles ?? []) {
                 if (article.slug && article.title) {
@@ -156,6 +180,7 @@ export default defineConfig(() => {
                     description:
                       article.shortIntro ||
                       'Official corporate briefing from 360 Management (Pvt) Ltd.',
+                    ogImage: article.coverImage?.src || '/assets/360-management/360.jpg_1aa42490.jpeg',
                     ogType: 'article',
                   });
                 }
@@ -186,9 +211,6 @@ export default defineConfig(() => {
           about: path.resolve(__dirname, 'about/index.html'),
           brands: path.resolve(__dirname, 'brands/index.html'),
           news: path.resolve(__dirname, 'news/index.html'),
-          portfolio: path.resolve(__dirname, 'portfolio/index.html'),
-          clients: path.resolve(__dirname, 'clients/index.html'),
-          contact: path.resolve(__dirname, 'contact/index.html'),
         },
       },
     },

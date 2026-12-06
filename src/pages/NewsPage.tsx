@@ -122,12 +122,25 @@ export const NewsPage: React.FC = () => {
     setVisibleGridCount((prev) => prev + LOAD_MORE_STEP);
   };
 
+  const newsShareDesc =
+    featuredArticle?.shortIntro ||
+    cms.settings.pageHeroes.news.subtitle ||
+    '360 Management (Pvt) Ltd is a registered management solutions company bringing together four specialized brands under one corporate identity: Rewave Studio, Nexcen, BizFin Corporate, and Hire Now Lanka.';
+  const newsShareImg =
+    featuredArticle?.coverImage.src || '/assets/360-management/360.jpg_1aa42490.jpeg';
+
   return (
     <>
       <PageMeta
         title="News & Insights | 360 Management"
-        description="Official 360 Management Corporate News & Briefings across creative marketing, digital transformation, finance, and human resources."
+        description={newsShareDesc}
         canonicalPath="/news"
+        ogImage={newsShareImg}
+        seo={{
+          metaDescription: newsShareDesc,
+          ogDescription: newsShareDesc,
+          ogImageUrl: newsShareImg,
+        }}
       />
 
       {/* TOP SECTION: CRIMSON RADIAL TOP TRANSITIONING INTO WHITE WITH FEATURED STORY */}
